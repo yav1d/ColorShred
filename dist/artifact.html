@@ -151,6 +151,21 @@ button:disabled { cursor: default; }
 .stat b { display: block; font-family: var(--display); font-weight: 400; font-size: 24px; line-height: 1.05; font-variant-numeric: tabular-nums; }
 .stat span { font-size: 10px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; }
 .stat.warn b { color: var(--danger); }
+/* Unstoppable combo donut: the ring drains between shreds, each shred refills it */
+.stat.donut { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 3px 6px; flex: 0 0 auto; min-width: 70px; }
+#play .stats.combo { grid-template-columns: repeat(3, minmax(0, 1fr)) auto; }
+.donut .ring { position: relative; width: 40px; height: 40px; }
+.donut svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.donut circle { fill: none; stroke-width: 5; }
+.donut .trk { stroke: #ffffff18; }
+.donut .arc { stroke: var(--cc, #39A0F0); stroke-linecap: round; stroke-dasharray: 113.1; stroke-dashoffset: 113.1; filter: drop-shadow(0 0 3px var(--cc, #39A0F0)); }
+.donut b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 15px; }
+.donut.off b { color: var(--muted); }
+.donut span { margin-top: 1px; white-space: nowrap; }
+.donut.rec span { color: #ffc93c; }
+.donut.pop .ring { animation: donutPop .28s ease-out; }
+@keyframes donutPop { 40% { transform: scale(1.18); } }
+.donut.broke .ring { animation: shake .3s; }
 #stage { flex: 1; min-height: 0; display: grid; place-items: center; position: relative; }
 .powers { min-height: 56px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; max-width: 420px; width: 100%; margin: 0 auto; }
 .pu { position: relative; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 6px 2px 5px; border-radius: 14px;
@@ -545,6 +560,7 @@ textarea { width: 100%; box-sizing: border-box; min-height: 90px; border-radius:
     <div class="stat" id="movesStat"><b id="movesLeft">0</b><span id="movesLabel">Moves left</span></div>
     <div class="stat"><b id="blocksLeft">0</b><span>Blocks</span></div>
     <div class="stat" id="timeStat" hidden><b id="timeLeft">0:00</b><span>Time</span></div>
+    <div class="stat donut off" id="comboStat" hidden><div class="ring"><svg viewBox="0 0 44 44"><circle class="trk" cx="22" cy="22" r="18"/><circle class="arc" id="comboArc" cx="22" cy="22" r="18"/></svg><b id="comboNum">×0</b></div><span id="comboBest">Best ×0</span></div>
   </div>
   <div class="tutbar" id="tutBar" hidden><span id="tutText"></span><button id="tutSkip">Skip</button></div>
   <div id="stage"></div>
@@ -1122,12 +1138,50 @@ function cutSounds() {
 // The chime climbs a happy (pentatonic) scale while you keep shredding in quick succession: a little
 // streak that makes you want the next one. A short pause starts the scale over.
 const SCALE = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26, 28, 31];
-let comboN = 0, comboT = 0;
-const resetCombo = () => { comboN = 0; comboT = 0; }; // every new board or level starts the scale at the bottom
+let comboN = 0, comboT = 0, comboRun = 0; // comboN: step on the sound scale (capped); comboRun: the real streak
+// Unstoppable gives a longer window and keeps the streak from board to board (see the combo donut).
+const comboWin = () => mode === 'unstoppable' ? 6000 : 2500;
+const resetCombo = () => { comboN = 0; comboT = 0; comboRun = 0; drawDonut(); }; // every new board or level starts the scale at the bottom
 function comboStep() {
   const now = performance.now();
-  comboN = now - comboT < 2500 ? Math.min(comboN + 1, SCALE.length - 1) : 0;
-  comboT = now; return comboN;
+  comboRun = now - comboT < comboWin() ? comboRun + 1 : 1;
+  comboN = Math.min(comboRun - 1, SCALE.length - 1);
+  comboT = now; donutShred(); return comboN;
+}
+// ----- Unstoppable combo donut
+let donutOn = false, donutLast = 0;
+const COMBO_COLORS = ['#39A0F0', '#1FB5B0', '#9BD43A', '#FFC93C', '#FF8A3D', '#F2545B', '#E9509F', '#9A5BE8'];
+function drawDonut() {
+  const el = $('comboStat'); if (!el) return;
+  const on = mode === 'unstoppable' && !!U; el.hidden = !on; el.parentNode.classList.toggle('combo', on); if (!on) return;
+  const left = comboRun ? Math.min(1, Math.max(0, 1 - (performance.now() - comboT) / comboWin())) : 0;
+  $('comboArc').style.strokeDashoffset = (113.1 * (1 - left)).toFixed(1);
+  el.style.setProperty('--cc', COMBO_COLORS[Math.min(Math.max(comboRun - 1, 0) >> 1, COMBO_COLORS.length - 1)]);
+  $('comboNum').textContent = '×' + comboRun; el.classList.toggle('off', !comboRun);
+  const rec = (S.prog && S.prog.unstCombo) || 0;
+  $('comboBest').textContent = U.newRecord ? 'New best!' : 'Best ×' + rec; el.classList.toggle('rec', !!U.newRecord);
+}
+function donutShred() {
+  if (mode !== 'unstoppable' || !U) return;
+  U.bestCombo = Math.max(U.bestCombo || 0, comboRun);
+  const P = S.prog; if (P && comboRun > (P.unstCombo || 0)) { P.unstCombo = comboRun; save(); }
+  if (U.startRec && comboRun > U.startRec) U.newRecord = true; // only once the record from before this run is beaten
+  const el = $('comboStat'); el.classList.remove('pop', 'broke'); void el.offsetWidth; el.classList.add('pop');
+  drawDonut(); startDonut();
+}
+function startDonut() {
+  if (donutOn) return; donutOn = true; donutLast = performance.now();
+  const tick = now => {
+    if (mode !== 'unstoppable' || !U || $('play').hidden || !comboRun) { donutOn = false; drawDonut(); return; }
+    const dt = now - donutLast; donutLast = now;
+    // hold the ring still while the game is paused, a board is finishing or the next one is loading
+    if (over || !$('overlay').hidden || U.waiting || !ctx || pos.every(p => p < 0)) comboT += dt;
+    if (now - comboT >= comboWin()) { // streak broken
+      comboRun = 0; comboN = 0; const el = $('comboStat'); el.classList.remove('pop', 'broke'); void el.offsetWidth; el.classList.add('broke');
+    }
+    drawDonut(); requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
 }
 // Three shred sounds to choose from in Settings. All of them climb the scale on a streak.
 const SHRED_SOUNDS = { paper: 'Paper rip', bubble: 'Bubble pop', arcade: 'Arcade bling' };
@@ -1906,7 +1960,7 @@ function shredBlock(i, side) {
   const gi = W.gates.findIndex(g => g.c === ctx.blocks[i].c && g.s === side && (side === 'L' || side === 'R' ? (y >= g.p && y + si.h <= g.p + g.n) : (x >= g.p && x + si.w <= g.p + g.n)));
   const gEl = ctx.frame.querySelector(`.gate[data-gi="${gi}"]`);
   if (gEl) { gEl.classList.remove('pulse'); void gEl.offsetWidth; gEl.classList.add('pulse'); spawnShreds(gEl.offsetLeft, gEl.offsetTop, gEl.offsetWidth, gEl.offsetHeight, side, COLORS[ctx.blocks[i].c], 16 + Math.min(step, 8) * 2); }
-  Prog.onShred(step, gEl, COLORS[ctx.blocks[i].c]);
+  Prog.onShred(comboRun, gEl, COLORS[ctx.blocks[i].c]);
   updateHud();
   setTimeout(() => { el.remove(); busy = false; updateHud(); saveCurrent(); checkEnd(); }, 300);
 }
@@ -2175,7 +2229,8 @@ function easyBoard() {
 }
 function startUnstoppable() {
   cutSounds(); Prog.flush(); Prog.mark();
-  mode = 'unstoppable'; U = { stage: 1, cleared: 0, earned: 0, next: null, waiting: true, hardAt: 20, good: 0, band: 'warm', boardStart: 90 };
+  mode = 'unstoppable'; U = { stage: 1, cleared: 0, earned: 0, next: null, waiting: true, hardAt: 20, good: 0, band: 'warm', boardStart: 90, bestCombo: 0, newRecord: false, startRec: (S.prog && S.prog.unstCombo) || 0 };
+  resetCombo();
   timeLeft = 90; over = false; busy = false; armed = null; hist = []; rescues = 0;
   show('play');
   $('lvName').textContent = 'Stage 1'; $('lvTier').textContent = 'Unstoppable'; $('play').style.setProperty('--tc', TIER.unstoppable.color);
@@ -2194,7 +2249,7 @@ function loadUnstoppableBoard(given) {
   pos = ctx.blocks.map(b => b.y * W.w + b.x); moves = 0; extraMoves = 0; hist = []; used = {}; over = false; busy = false; armed = null;
   $('lvName').textContent = 'Stage ' + U.stage;
   U.band = given ? U.band : (res.band || 'warm'); // kept to ourselves: the player only ever sees "Stage N"
-  resetCombo();
+  if (comboRun) comboT = performance.now(); // keep the streak going: a fresh board refills the combo ring
   if (U.stage > 1) transitionSound(given ? 0 : (res.d || 0));
   U.boardStart = timeLeft;
   buildBoard(); updateHud();
@@ -2234,6 +2289,7 @@ function endRun(quit) {
   S.best = best; S.bestCleared = Math.max(S.bestCleared || 0, U.cleared); save();
   const xpRes = Prog.sinceMark();
   showCard(`<h3>${quit ? 'Run over' : "Time's up"}</h3><p>You cleared ${U.cleared} board${U.cleared === 1 ? '' : 's'} and reached stage ${reached}.<br>Best run: ${best} boards.</p>
+    ${U.bestCombo >= 2 ? `<p class="goal">Best combo this run: ×${U.bestCombo}${U.newRecord ? ' · New record!' : ` · Record ×${S.prog.unstCombo || U.bestCombo}`}</p>` : ''}
     ${U.earned ? `<div class="reward"><i class="coin"></i>+${U.earned}</div>` : ''}${Prog.xpHtml(xpRes)}
     <button class="btn" id="againBtn">Run again</button><button class="btn alt" id="menuBtn">Menu</button>`);
   $('againBtn').onclick = startUnstoppable; $('menuBtn').onclick = () => { U = null; renderWelcome(); };
@@ -2406,8 +2462,8 @@ const Prog = (() => {
   function sinceMark() { const ups = pendingUps; pendingUps = []; quiet = false; return { from: markXp, to: P().xp, ups }; }
 
   // ---------- hooks ----------
-  function onShred(step, gEl, color) {
-    const p = P(); p.shredded++; const combo = step + 1;
+  function onShred(combo, gEl, color) {
+    const p = P(); p.shredded++;
     if (combo > p.maxCombo) p.maxCombo = combo;
     addXp(3); quest('shred', 1); quest('combo', combo, true);
     if (combo >= 2 && gEl && ctx && ctx.frame) { // combo badge by the gate, a little jolt on big streaks
