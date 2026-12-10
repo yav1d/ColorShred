@@ -29,7 +29,9 @@
   });
 
   // axis: 0 = free, 1 = horizontal only, 2 = vertical only
-  // Level: {w,h,walls:[idx], gates:[{s:'L'|'R'|'T'|'B', p, n, c}], blocks:[{c,sh,x,y,ax,ice}]}
+  // Level: {w,h,walls:[idx], gates:[{s:'L'|'R'|'T'|'B', p, n, c, lock}], blocks:[{c,sh,x,y,ax,ice,lock}]}
+  // lock (Season 3): the index of a key block. A locked block can't move, and a locked gate stays shut,
+  // until that key block has been shredded.
 
   function makeCtx(level) {
     const { w, h } = level;
@@ -47,7 +49,8 @@
         if (ok) { anchors[y * w + x] = list.length; list.push(y * w + x); }
       }
       const exitSide = list.map(a => exitAt(level, b, si, a % w, (a / w) | 0));
-      return { si, anchors, list, exitSide };
+      const exitGates = list.map(a => exitGatesAt(level, b, si, a % w, (a / w) | 0));
+      return { si, anchors, list, exitSide, exitGates };
     });
     return { level, w, h, wall, blocks, per };
   }
@@ -68,6 +71,19 @@
     return out;
   }
 
+  // Same as exitAt, but per gate: [[side, gateIndex], ...] (needed to know which gates are locked)
+  function exitGatesAt(level, b, si, x, y) {
+    const out = [];
+    level.gates.forEach((g, gi) => {
+      if (g.c !== b.c) return;
+      const one = exitAt({ w: level.w, h: level.h, gates: [g] }, b, si, x, y);
+      if (one) out.push([one, gi]);
+    });
+    return out;
+  }
+  // A gate is shut while its key block is still on the board (pos unknown, e.g. a lone-block check: open)
+  const gateShut = (ctx, gi, pos) => { const k = ctx.level.gates[gi].lock; return k != null && !!pos && pos[k] >= 0; };
+
   // Board cells the block's cells pass over on their way out through `side`
   // (e.g. the empty notch of an L shape). They must be free for the block to leave.
   function sweepCells(ctx, i, a, side) {
@@ -83,10 +99,11 @@
     }
     return out;
   }
-  function clearSides(ctx, occ, i, a) {
+  function clearSides(ctx, occ, i, a, pos) {
     const k = ctx.per[i].anchors[a]; if (k < 0) return '';
     let out = '';
-    for (const side of ctx.per[i].exitSide[k]) {
+    for (const [side, gi] of ctx.per[i].exitGates[k]) {
+      if (out.includes(side) || gateShut(ctx, gi, pos)) continue;
       if (sweepCells(ctx, i, a, side).every(c => !ctx.wall[c] && (occ[c] === -1 || occ[c] === i))) out += side;
     }
     return out;
@@ -115,7 +132,7 @@
   }
 
   function removedCount(pos) { let n = 0; for (const p of pos) if (p < 0) n++; return n; }
-  function frozen(ctx, pos, i) { return ctx.blocks[i].ice > removedCount(pos); }
+  function frozen(ctx, pos, i) { const b = ctx.blocks[i]; return b.ice > removedCount(pos) || (b.lock != null && pos[b.lock] >= 0); }
 
   // BFS reachable anchors for block i
   function reachable(ctx, occ, pos, i) {
@@ -136,9 +153,9 @@
     return q;
   }
 
-  function canExitFrom(ctx, i, a, occ) {
+  function canExitFrom(ctx, i, a, occ, pos) {
     const p = ctx.per[i]; const k = p.anchors[a];
-    return k >= 0 && p.exitSide[k] !== '' && clearSides(ctx, occ, i, a) !== '';
+    return k >= 0 && p.exitSide[k] !== '' && clearSides(ctx, occ, i, a, pos) !== '';
   }
 
   // Remove every block that can currently reach an exit; repeat until stable.
@@ -150,7 +167,7 @@
       for (let i = 0; i < pos.length; i++) {
         if (pos[i] < 0 || frozen(ctx, pos, i)) continue;
         const r = reachable(ctx, occ, pos, i);
-        if (r.some(a => canExitFrom(ctx, i, a, occ))) {
+        if (r.some(a => canExitFrom(ctx, i, a, occ, pos))) {
           const x = pos[i] % ctx.w, y = (pos[i] / ctx.w) | 0;
           for (const [dx, dy] of ctx.per[i].si.cells) occ[(y + dy) * ctx.w + x + dx] = -1;
           pos[i] = -1; exits++; changed = true;
@@ -210,7 +227,7 @@
               if (j === i || !F[j]) continue;
               if (!freed.some(c => F[j][c])) continue;
               const r = reachable(ctx, occ2, t, j);
-              if (r.some(b => canExitFrom(ctx, j, b, occ2))) opens = true;
+              if (r.some(b => canExitFrom(ctx, j, b, occ2, t))) opens = true;
             }
             const c = opens ? closure(ctx, t).pos : t;
             const k = key(c);

@@ -201,6 +201,18 @@ button:disabled { cursor: default; }
 .cell { position: absolute; background: var(--bc); }
 .sym { position: absolute; pointer-events: none; fill: var(--bd); filter: drop-shadow(0 1.5px 0 #ffffff59); overflow: visible; }
 .chev { position: absolute; pointer-events: none; overflow: visible; fill: #fff; filter: drop-shadow(0 1px 1px #0008); }
+.keytag, .locktag { position: absolute; z-index: 2; pointer-events: none; display: inline-flex; align-items: center; gap: 1px;
+  padding: 1px 5px 1px 3px; border-radius: 999px; font-family: var(--display); font-size: calc(var(--cs) * .3); line-height: 1; box-shadow: 0 2px 0 #0005; }
+.keytag { background: #ffc93c; color: #3a2600; }
+.locktag { background: #1d1e34; color: #ffc93c; box-shadow: 0 0 0 2px #ffc93c, 0 2px 0 #0005; }
+.keytag svg, .locktag svg { width: calc(var(--cs) * .28); height: calc(var(--cs) * .28); }
+.lockveil { position: absolute; pointer-events: none; background: repeating-linear-gradient(135deg, #00000070 0 5px, #00000030 5px 10px); transition: opacity .5s; }
+.gatelock { position: absolute; inset: 0; display: grid; place-items: center; background: repeating-linear-gradient(90deg, #1d1e34 0 4px, #1d1e3499 4px 8px);
+  transition: opacity .5s; color: #ffc93c; font-family: var(--display); font-size: 12px; }
+.gate.v .gatelock { background: repeating-linear-gradient(0deg, #1d1e34 0 4px, #1d1e3499 4px 8px); }
+.gatelock svg { width: 14px; height: 14px; }
+.unlocking { animation: unlockPop .5s ease-out; }
+@keyframes unlockPop { 40% { filter: brightness(1.8); transform: scale(1.06); } }
 .ice { position: absolute; pointer-events: none; background: linear-gradient(135deg, #e8f6ff99, #bfe3ff55 50%, #e8f6ff99);
   box-shadow: inset 0 0 0 2px #ffffffaa; display: grid; place-items: center;
   font-family: var(--display); color: #2b5b86; font-size: calc(var(--cs) * .55); transition: opacity .4s; }
@@ -211,6 +223,7 @@ button:disabled { cursor: default; }
 .block.hint { animation: hint 1s ease-in-out infinite; }
 @keyframes hint { 50% { filter: brightness(1.5) drop-shadow(0 0 10px #fff); } }
 .shred { position: absolute; pointer-events: none; border-radius: 2px; z-index: 6; }
+.shred svg { width: 100%; height: 100%; display: block; }
 
 /* overlays */
 .overlay { position: absolute; inset: 0; background: #0b0c18cc; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
@@ -378,8 +391,49 @@ textarea { width: 100%; box-sizing: border-box; min-height: 90px; border-radius:
 .pv.bs-flat i { box-shadow: none; }
 .pv.bs-pastel i { filter: saturate(.55) brightness(1.2); }
 .pv.bs-contrast i { box-shadow: inset 0 0 0 3px #000b; }
+.bs-candy .cell, .bs-candy .mini-pit i, .pv.bs-candy i { background-image: repeating-linear-gradient(45deg, #ffffff55 0 5px, transparent 5px 11px); }
+/* events */
+.mbtn.event { padding: 11px 18px; background: linear-gradient(120deg, #c8323c, #e9509f 45%, #23B06A); color: #fff; }
+.mbtn.event b { font-size: 22px; } .mbtn.event small { color: #ffffffd9; }
+.mbtn.event.jan { background: linear-gradient(120deg, #4f63e8, #39A0F0 55%, #1FB5B0); }
+.mbtn.event.glow { animation: evGlow 1.8s ease-in-out infinite; }
+@keyframes evGlow { 50% { box-shadow: inset 0 -5px 0 #0004, 0 0 0 3px #ffe27a, 0 0 22px #ffc93c88; } }
+.mbtn.event svg { width: 28px; height: 28px; }
+.snowfall { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+.flake { position: absolute; top: -10px; border-radius: 50%; background: #fff; opacity: .7; animation: snow linear infinite; }
+@keyframes snow { to { transform: translate(var(--drift), 105vh); } }
+.evhero { margin-top: 6px; padding: 16px; border-radius: 22px; text-align: center; background: linear-gradient(120deg, #c8323c33, #23B06A33); position: relative; z-index: 1; }
+.evhero.jan { background: linear-gradient(120deg, #4f63e833, #1FB5B033); }
+.evhero b { display: block; font-family: var(--display); font-weight: 400; font-size: 26px; } .evhero span { color: var(--muted); font-size: 13.5px; }
+.week { display: grid; grid-template-columns: repeat(7, 1fr) 58px; gap: 6px; margin-top: 10px; align-items: stretch; position: relative; z-index: 1; }
+.dtile { aspect-ratio: 1; border-radius: 12px; background: var(--steel); display: grid; place-items: center; font-family: var(--display); font-size: 16px; position: relative; padding: 0; min-width: 0; }
+.dtile small { position: absolute; bottom: 3px; left: 0; right: 0; font-family: var(--body); font-size: 8px; color: var(--accent); letter-spacing: .5px; }
+.dtile.gift { background: linear-gradient(180deg, #c8323c, #a5232c); box-shadow: inset 0 -4px 0 #0003; }
+.dtile.gift::before { content: ""; position: absolute; left: 44%; top: 0; bottom: 0; width: 12%; background: #ffc93c; opacity: .9; }
+.dtile.gift span { position: relative; z-index: 1; text-shadow: 0 2px 0 #0006; }
+.dtile.today { box-shadow: 0 0 0 3px #ffe27a, 0 0 16px #ffc93c88; animation: evGlow 1.8s ease-in-out infinite; }
+.dtile.done { background: #23B06A; box-shadow: inset 0 -4px 0 #0003; }
+.dtile.done::before { display: none; }
+.dtile.missed { opacity: .35; }
+.dtile.future { opacity: .45; }
+.dtile.blank { visibility: hidden; }
+.wprize { border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 4px 2px; background: #ffffff10; font-size: 9px; color: var(--muted); text-align: center; }
+.wprize svg { width: 22px; height: 22px; color: var(--accent); }
+.wprize.won { background: var(--accent); color: #241a00; } .wprize.won svg { color: #241a00; }
+.dayhead { display: grid; grid-template-columns: repeat(7, 1fr) 58px; gap: 6px; margin-top: 14px; font-size: 10px; color: var(--muted); text-align: center; letter-spacing: 1px; position: relative; z-index: 1; }
+.prizelist { margin-top: 14px; position: relative; z-index: 1; }
+/* tutorial */
+.tutbar { display: flex; align-items: center; gap: 10px; padding: 10px 12px 10px 14px; border-radius: 16px; background: #39A0F0; color: #04233b; font-size: 15px; line-height: 1.3; }
+.tutbar span { flex: 1; } .tutbar button { padding: 6px 12px; border-radius: 10px; background: #ffffff55; font-size: 13px; color: #04233b; }
+#play.tut .powers, #play.tut #hintBtn { visibility: hidden; }
+.tuthand { position: absolute; z-index: 9; width: calc(var(--cs) * .9); height: calc(var(--cs) * .9); pointer-events: none; filter: drop-shadow(0 4px 6px #0008); }
+@media (max-height: 700px) {
+  #welcome { gap: 8px; } .menu { gap: 9px; margin-top: 8px; } .brand p { margin-top: 6px; font-size: 14px; }
+  .mbtn { padding: 12px 18px; } .mbtn b { font-size: 23px; } .mbtn.event { padding: 9px 16px; } .mbtn.event b { font-size: 20px; }
+}
 @media (prefers-reduced-motion: reduce) {
   .frame.jolt, .combo-badge, .lvup.show { animation: none; } .lvup.show { opacity: 1; }
+  .flake, .mbtn.event.glow, .dtile.today { animation: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .block, .block.exiting, .block.blasting { transition-duration: 1ms; }
@@ -394,11 +448,11 @@ textarea { width: 100%; box-sizing: border-box; min-height: 90px; border-radius:
 <!-- Welcome -->
 <div id="welcome" class="screen">
   <div class="floaters" id="floaters"></div>
+  <div class="snowfall" id="wSnow" hidden></div>
   <button class="wlevel" id="wLevel" aria-label="Player level and trophies"><b id="wLv">1</b><span>Player level<i><s id="wBar"></s></i></span></button>
   <div class="wtop"><span class="coins"><i class="coin"></i><span class="coinNum">0</span></span></div>
   <div class="brand">
     <h1 id="logo">ColorShred</h1>
-    <p>Slide every block into its matching shredder.</p>
   </div>
   <div class="menu">
     <button class="mbtn play" id="playBtn"><span><b>Play</b><small id="playSub">Level 1</small></span>
@@ -407,6 +461,7 @@ textarea { width: 100%; box-sizing: border-box; min-height: 90px; border-radius:
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12c-2-2.7-4-4-6-4a4 4 0 0 0 0 8c2 0 4-1.3 6-4zm0 0c2 2.7 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.3-6 4z"/></svg></button>
     <button class="mbtn daily" id="dailyBtn"><span><b>Daily Challenge</b><small id="dailySub">A new puzzle every day</small></span>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M9 15l2 2 4-4"/></svg></button>
+    <button class="mbtn event" id="eventBtn" hidden><span><b id="eventName">Winter Shred</b><small id="eventSub"></small></span><span id="eventIcon"></span></button>
     <div class="mrow four">
       <button class="sbtn" id="trophyBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/></svg>Trophies<span class="badge" id="questBadge" hidden></span></button>
       <button class="sbtn" id="levelsBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>Levels</button>
@@ -458,6 +513,17 @@ textarea { width: 100%; box-sizing: border-box; min-height: 90px; border-radius:
   </div></div>
 </div>
 
+<!-- Events: Winter Shred calendar / January daily bonus -->
+<div id="events" class="screen" hidden>
+  <div class="head">
+    <button class="icon-btn backHome" aria-label="Back to menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <h2 id="evTitle">Winter Shred</h2>
+    <span class="coins"><i class="coin"></i><span class="coinNum">0</span></span>
+  </div>
+  <div class="snowfall" id="evSnow"></div>
+  <div class="scroll" style="flex:1;min-height:0"><div class="list" id="evList"></div></div>
+</div>
+
 <!-- Trophies -->
 <div id="trophies" class="screen" hidden>
   <div class="head">
@@ -480,6 +546,7 @@ textarea { width: 100%; box-sizing: border-box; min-height: 90px; border-radius:
     <div class="stat"><b id="blocksLeft">0</b><span>Blocks</span></div>
     <div class="stat" id="timeStat" hidden><b id="timeLeft">0:00</b><span>Time</span></div>
   </div>
+  <div class="tutbar" id="tutBar" hidden><span id="tutText"></span><button id="tutSkip">Skip</button></div>
   <div id="stage"></div>
   <div class="powers" id="powers"></div>
   <div class="controls">
@@ -513,7 +580,7 @@ const SYMBOLS = [
   '<path d="M12 21.5S2.5 15.6 2.5 9A5.2 5.2 0 0 1 12 6a5.2 5.2 0 0 1 9.5 3c0 6.6-9.5 12.5-9.5 12.5z"/>', // pink: heart
 ];
 const symSvg = (c, cls, style) => `<svg class="${cls || 'sym'}" viewBox="0 0 24 24"${style ? ` style="${style}"` : ''}>${SYMBOLS[c]}</svg>`;
-const TIERS = ['easy', 'medium', 'hard', 'superhard', 'expert', 'maze', 'frozen', 'arrows', 'blitz'];
+const TIERS = ['easy', 'medium', 'hard', 'superhard', 'expert', 'maze', 'frozen', 'arrows', 'blitz', 'keys', 'gatelock', 'workshop'];
 const TIER = {
   easy: { name: 'Easy', color: '#39A0F0', blurb: 'Learn the shredders', reward: 10 },
   medium: { name: 'Medium', color: '#9BD43A', blurb: 'Plan a couple of moves ahead', reward: 20 },
@@ -531,6 +598,11 @@ const TIER = {
   mythic: { name: 'Mythic', color: '#E9509F', blurb: 'Arrow blocks, and only a perfect solve counts', reward: 100 },
   unstoppable: { name: 'Unstoppable', color: '#E9509F' },
   daily: { name: 'Daily', color: '#FF8A3D', reward: 0 },
+  keys: { name: 'Keys', color: '#FFC93C', blurb: 'Shred the key block to unlock its padlock', reward: 70 },
+  gatelock: { name: 'Locked Gates', color: '#E9509F', blurb: 'Some gates open only after their key is shredded', reward: 70 },
+  workshop: { name: 'Workshop', color: '#1FB5B0', blurb: 'Keys, locked gates, ice and arrows together', reward: 90 },
+  advent: { name: 'Winter Shred', color: '#F2545B', reward: 0 },
+  tutorial: { name: 'Tutorial', color: '#39A0F0', reward: 0 },
 };
 const $ = id => document.getElementById(id);
 const shade = (hex, f) => { const n = parseInt(hex.slice(1), 16); const c = [n >> 16, (n >> 8) & 255, n & 255].map(v => Math.round(v * f)); return `rgb(${c})`; };
@@ -568,7 +640,7 @@ const idx = {}; LEVELS.forEach((l, i) => { idx[l.id] = i; });
 const cleared = i => !!S.stars[LEVELS[i].id];
 // The play path: tiers in this order. Easy Extra and Medium Extra come right after Easy and Medium.
 // (Levels keep their place in LEVELS, so board colors and saved progress don't move.)
-const PATH_TIERS = ['easy', 'easy2', 'medium', 'medium2', 'hard', 'superhard', 'expert', 'maze', 'frozen', 'arrows', 'blitz'];
+const PATH_TIERS = ['easy', 'easy2', 'medium', 'medium2', 'hard', 'superhard', 'expert', 'maze', 'frozen', 'arrows', 'blitz', 'keys', 'gatelock', 'workshop'];
 const PATH = PATH_TIERS.flatMap(t => LEVELS.map((l, i) => l.tier === t ? i : -1).filter(i => i >= 0));
 const pathPos = {}; PATH.forEach((i, k) => { pathPos[i] = k; });
 const isExtra = i => !!TIER[LEVELS[i].tier].extra;
@@ -998,10 +1070,10 @@ function sfx(kind, arg) {
 }
 
 // ---------- screens ----------
-const SCREENS = ['welcome', 'levels', 'colors', 'play', 'trophies'];
+const SCREENS = ['welcome', 'levels', 'colors', 'play', 'trophies', 'events'];
 function show(name) { SCREENS.forEach(s => { $(s).hidden = s !== name; }); hideOverlay(); }
 function renderWelcome() {
-  cutSounds(); Prog.flush(); Prog.renderChip();
+  cutSounds(); Prog.flush(); Prog.renderChip(); Events.renderButton(); Tut.hide();
   const logo = $('logo');
   if (!logo.dataset.done) { logo.innerHTML = [...'ColorShred'].map((ch, i) => `<span style="color:${COLORS[i]}">${ch}</span>`).join(''); logo.dataset.done = 1; }
   const fl = $('floaters');
@@ -1034,7 +1106,7 @@ function renderLevels() {
     const done = r.filter(cleared).length;
     if (!seasonShown && TIERS.indexOf(t) > TIERS.indexOf('superhard')) { // Season 2 starts with the first tier after Superhard
       seasonShown = true;
-      const n = LEVELS.filter(l => TIERS.indexOf(l.tier) > TIERS.indexOf('superhard')).length;
+      const n = LEVELS.filter(l => ['expert', 'maze', 'frozen', 'arrows', 'blitz'].includes(l.tier)).length;
       wrap.insertAdjacentHTML('beforeend', `<div class="season"><b>Season 2</b><span>${n} new levels</span></div>`);
     }
     const sec = document.createElement('section'); sec.className = 'tier'; sec.style.setProperty('--tc', TIER[t].color);
@@ -1114,10 +1186,10 @@ let U = null; // unstoppable run: {stage, cleared, earned, next, waiting}
 const timed = () => mode === 'unstoppable' || !!W.time;
 
 function clone(o) { return JSON.parse(JSON.stringify(o)); }
-function rebuildCtx() { const f = ctx && ctx.field, fr = ctx && ctx.frame; ctx = CS.makeCtx(W); ctx.field = f; ctx.frame = fr; W.__ctx = ctx; }
+function rebuildCtx() { const f = ctx && ctx.field, fr = ctx && ctx.frame, kn = ctx && ctx.keyNo, us = ctx && ctx.unlockedShown; ctx = CS.makeCtx(W); ctx.field = f; ctx.frame = fr; ctx.keyNo = kn || {}; ctx.unlockedShown = us || {}; W.__ctx = ctx; }
 
 function startCampaign(i, resume) {
-  cutSounds(); Prog.flush(); Prog.mark();
+  cutSounds(); Prog.flush(); Prog.mark(); Tut.hide();
   mode = 'campaign'; li = i; U = null; rescues = 0; resetCombo();
   W = clone(LEVELS[i]); ctx = null; rebuildCtx();
   const cur = resume && S.current && S.current.id === W.id ? S.current : null;
@@ -1151,12 +1223,25 @@ setInterval(() => {
 
 function updateHud() {
   if (mode === 'unstoppable') { $('movesLeft').textContent = U.cleared; $('movesStat').classList.remove('warn'); }
+  else if (mode === 'tutorial') { $('movesLeft').textContent = '∞'; $('movesStat').classList.remove('warn'); }
   else { const left = W.moves + extraMoves - moves; $('movesLeft').textContent = left; $('movesStat').classList.toggle('warn', left <= 2); }
   $('blocksLeft').textContent = pos.filter(p => p >= 0).length;
   $('timeStat').hidden = !timed();
   if (timed()) { $('timeLeft').textContent = fmtTime(timeLeft); $('timeStat').classList.toggle('warn', timeLeft <= 15); }
   $('undoBtn').disabled = !hist.length;
   const removed = CS.removedCount(pos);
+  // unlock locked blocks and gates whose key has been shredded
+  const opened = k => k != null && pos[k] < 0;
+  ctx.blocks.forEach((b, i) => {
+    if (!els[i] || b.lock == null) return;
+    const open = opened(b.lock); els[i].querySelectorAll('.lockveil, .locktag').forEach(v => { v.style.opacity = open ? 0 : 1; });
+    if (open && !ctx.unlockedShown['b' + i]) { ctx.unlockedShown['b' + i] = 1; els[i].classList.remove('unlocking'); void els[i].offsetWidth; els[i].classList.add('unlocking'); sfx('magic'); }
+  });
+  if (ctx.frame) W.gates.forEach((g, gi) => {
+    if (g.lock == null) return; const gl = ctx.frame.querySelector(`.gate[data-gi="${gi}"] .gatelock`); if (!gl) return;
+    const open = opened(g.lock); gl.style.opacity = open ? 0 : 1;
+    if (open && !ctx.unlockedShown['g' + gi]) { ctx.unlockedShown['g' + gi] = 1; gl.parentNode.classList.remove('pulse'); void gl.offsetWidth; gl.parentNode.classList.add('pulse'); sfx('magic'); }
+  });
   ctx.blocks.forEach((b, i) => {
     if (!els[i]) return;
     const n = (b.ice || 0) - removed;
@@ -1166,7 +1251,8 @@ function updateHud() {
 }
 function renderPowers() {
   const box = $('powers'); box.innerHTML = '';
-  const anyFrozen = pos.some((p, i) => p >= 0 && CS.frozen(ctx, pos, i));
+  const iced = i => (ctx.blocks[i].ice || 0) > CS.removedCount(pos);
+  const anyFrozen = pos.some((p, i) => p >= 0 && iced(i));
   for (const k of Object.keys(PU)) {
     const d = PU[k], left = d.limit - (used[k] || 0);
     const name = k === 'extra' && timed() ? '+20 sec' : d.name;
@@ -1182,7 +1268,12 @@ function renderPowers() {
 
 // ---------- board ----------
 const ARROW = d => ({ L: 'M15 5l-7 7 7 7', R: 'M9 5l7 7-7 7', T: 'M5 15l7-7 7 7', B: 'M5 9l7 7 7-7' })[d];
+function numberKeys() { // key blocks get 1, 2, 3... in board order; locked blocks and gates show their key's number
+  ctx.keyNo = {}; const keys = [...new Set([...ctx.blocks.map(b => b.lock), ...W.gates.map(g => g.lock)].filter(k => k != null))].sort((a, b) => a - b);
+  keys.forEach((k, n) => { ctx.keyNo[k] = n + 1; });
+}
 function buildBoard() {
+  numberKeys();
   const stage = $('stage'); stage.innerHTML = '';
   $('timeStat').hidden = !timed(); renderPowers(); // settle the HUD first so the board gets the right space
   const Wd = W.w, H = W.h;
@@ -1208,10 +1299,11 @@ function buildBoard() {
     else Object.assign(d.style, { left: gt + g.p * cs + inset + 'px', width: g.n * cs - 2 * inset + 'px', height: gt - 4 + 'px', top: (g.s === 'T' ? 2 : gt + H * cs + 2) + 'px' });
     const arrow = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="${ARROW(g.s)}"/></svg>`;
     d.innerHTML = symSvg(g.c, 'gsym') + (g.n > 1 ? arrow : ''); // a 1-cell gate only has room for the symbol
+    if (g.lock != null) d.insertAdjacentHTML('beforeend', `<div class="gatelock">${LOCKI}${ctx.keyNo[g.lock]}</div>`);
     frame.appendChild(d);
   });
   stage.appendChild(frame);
-  ctx.field = field; ctx.frame = frame;
+  ctx.field = field; ctx.frame = frame; ctx.unlockedShown = {};
   els = ctx.blocks.map((b, i) => {
     if (pos[i] < 0) return null;
     const el = makeShape(b, false); field.appendChild(el); return el;
@@ -1253,6 +1345,15 @@ function makeShape(b, ghost) {
     }
     el.insertAdjacentHTML('beforeend', html);
   }
+  if (!ghost && (b.lock != null || ctx.keyNo[ctx.blocks.indexOf(b)] != null)) {
+    const [x0, y0] = si.cells[0], tag = document.createElement('div');
+    if (b.lock != null) { // a dark striped veil on every cell, and a padlock with its key's number
+      for (const [x, y] of si.cells) { const v = document.createElement('div'); v.className = 'lockveil'; Object.assign(v.style, { left: x * cs + 2 + 'px', top: y * cs + 2 + 'px', width: cs - 4 + 'px', height: cs - 4 + 'px', borderRadius: Math.round(cs * .2) + 'px' }); el.appendChild(v); }
+      tag.className = 'locktag'; tag.innerHTML = LOCKI + ctx.keyNo[b.lock];
+    } else { tag.className = 'keytag'; tag.innerHTML = KEYI + ctx.keyNo[ctx.blocks.indexOf(b)]; }
+    Object.assign(tag.style, { left: x0 * cs + 3 + 'px', top: y0 * cs + 3 + 'px' });
+    el.appendChild(tag);
+  }
   if (!ghost && b.ice) {
     for (const [x, y] of si.cells) {
       const ic = document.createElement('div'); ic.className = 'ice';
@@ -1273,7 +1374,7 @@ function redrawBlock(i) {
   if (old) old.replaceWith(el); else ctx.field.appendChild(el);
   els[i] = el; place(i, false);
 }
-function exitSides(i, a) { return [...CS.clearSides(ctx, CS.occupancy(ctx, pos), i, a)]; }
+function exitSides(i, a) { return [...CS.clearSides(ctx, CS.occupancy(ctx, pos), i, a, pos)]; }
 
 // ---------- input ----------
 let drag = null;
@@ -1284,13 +1385,15 @@ function blockAt(ev) {
   return CS.occupancy(ctx, pos)[cy * W.w + cx];
 }
 function onDown(ev) {
+  if (mode === 'tutorial') Tut.hideHand();
   if (drag && (drag.field !== ctx.field || ev.pointerId !== drag.id)) abandonDrag(); // a lost finger-up must never freeze the board
   if (over || busy || drag) return;
   const i = blockAt(ev);
   if (armed) { if (i >= 0) usePower(armed, i); return; }
   if (i < 0) return;
   clearHint();
-  if (CS.frozen(ctx, pos, i)) { shake(i); sfx('bump'); toast(`Frozen. Shred ${ctx.blocks[i].ice - CS.removedCount(pos)} more block(s) to thaw it, or use Thaw.`); return; }
+  if (CS.frozen(ctx, pos, i)) { shake(i); sfx('bump'); const b = ctx.blocks[i];
+    toast(b.lock != null && pos[b.lock] >= 0 ? `Locked. Shred key block ${ctx.keyNo[b.lock]} first.` : `Frozen. Shred ${b.ice - CS.removedCount(pos)} more block(s) to thaw it, or use Thaw.`); return; }
   ev.preventDefault();
   ctx.field.setPointerCapture(ev.pointerId);
   drag = { i, id: ev.pointerId, sx: ev.clientX, sy: ev.clientY, start: pos[i], field: ctx.field };
@@ -1413,7 +1516,7 @@ function spend(k) {
   setCoins(S.coins - PU[k].cost, true);
 }
 function usePower(k, i) {
-  if (k === 'thaw' && !CS.frozen(ctx, pos, i)) { toast('Pick a frozen block.'); return; }
+  if (k === 'thaw' && !((ctx.blocks[i].ice || 0) > CS.removedCount(pos))) { toast('Pick a frozen (icy) block.'); return; }
   if (k === 'recolor') {
     const cur = ctx.blocks[i].c;
     // Only offer colors whose gate this block can actually get through: big enough for its shape,
@@ -1456,7 +1559,7 @@ function usePower(k, i) {
 function checkEnd() {
   if (over) return;
   if (!pos.some(p => p >= 0)) return mode === 'unstoppable' ? unstoppableClear() : win();
-  if ((mode === 'campaign' || mode === 'daily') && moves >= W.moves + extraMoves) lose('Out of moves', 'Welp! So close.');
+  if (['campaign', 'daily', 'advent'].includes(mode) && moves >= W.moves + extraMoves) lose('Out of moves', 'Welp! So close.');
 }
 function starBlock(s) {
   const STAR = '<path d="M50 4l13.5 28.6 31.3 3.9-23 21.6 6 31L50 74 22.2 89.1l6-31-23-21.6 31.3-3.9z"/>';
@@ -1482,6 +1585,8 @@ const movesFor3 = () => W.opt + (STAR_RULE[W.tier] || [0])[0];
 function win() {
   over = true; clearHint(); winTimers.push(setTimeout(() => sfx('levelDone'), 250));
   if (mode === 'daily') return dailyWin();
+  if (mode === 'advent') return Events.adventWin();
+  if (mode === 'tutorial') return Tut.win();
   const id = W.id, first = !S.stars[id], extra = moves - W.opt;
   const s = starsFor(W.tier, extra);
   const prev = S.stars[id] || 0;
@@ -1548,7 +1653,7 @@ function lose(title, msg) {
   const kind = title === "Time's up" ? 'time' : 'moves', any = rescueOptions(kind).some(([, c]) => S.coins >= c);
   showCard(`<h3>${title}</h3><p>${msg}</p>${rescueHtml(kind)}
     <button class="btn${any ? ' alt' : ''}" id="retryBtn">Try again</button><button class="btn alt" id="menuBtn">Menu</button>`);
-  $('retryBtn').onclick = () => mode === 'daily' ? startDaily() : startCampaign(li, false); $('menuBtn').onclick = renderWelcome;
+  $('retryBtn').onclick = () => mode === 'daily' ? startDaily() : mode === 'advent' ? Events.startAdvent(Events.day) : startCampaign(li, false); $('menuBtn').onclick = renderWelcome;
   wireRescue(kind, amt => { over = false; if (kind === 'time') timeLeft += amt; else extraMoves += amt; updateHud(); saveCurrent(); });
 }
 function unstoppableTimeUp() {
@@ -1795,12 +1900,16 @@ function showDailyDone(key) {
 // Self-contained; the game calls these hooks: onShred, onLevelWon, onDailyWon, onUnstoppableBoard,
 // onPowerUp. Everything lives in S.prog (saved with the rest of the game and in the backup code).
 // =====================================================================================================
+const KEYI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="12" r="4"/><path d="M12 12h9M18 12v3M21 12v2"/></svg>';
+const LOCKI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+const GIFTI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="9" width="17" height="11.5" rx="2"/><path d="M2.5 9h19v-1a1 1 0 0 0-1-1h-17a1 1 0 0 0-1 1zM12 7v13.5M12 7c-2-4-6-4-6-1.5S10 7 12 7zm0 0c2-4 6-4 6-1.5S14 7 12 7z"/></svg>';
+const SNOWI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 4l3 2 3-2M9 20l3-2 3 2"/></svg>';
 const TROPHY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/></svg>';
 const STARI = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z"/></svg>';
 const CHECKI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const UPI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>';
 const Prog = (() => {
-  const XP_TIER = { easy: 20, easy2: 20, medium: 30, medium2: 30, hard: 45, superhard: 60, expert: 60, maze: 60, frozen: 60, arrows: 65, blitz: 70 };
+  const XP_TIER = { easy: 20, easy2: 20, medium: 30, medium2: 30, hard: 45, superhard: 60, expert: 60, maze: 60, frozen: 60, arrows: 65, blitz: 70, keys: 70, gatelock: 70, workshop: 80, advent: 60 };
   const need = n => Math.round(100 * Math.pow(n, 1.35));            // XP to go from level n to n+1
   const levelOf = xp => { let n = 1, rest = xp; while (rest >= need(n)) { rest -= need(n); n++; } return { level: n, into: rest, need: need(n) }; };
   const P = () => S.prog;
@@ -1813,16 +1922,18 @@ const Prog = (() => {
     { id: 'confetti', name: 'Confetti', lv: 3, cost: 150 },
     { id: 'pixels', name: 'Pixel burst', lv: 6, cost: 250 },
     { id: 'ring', name: 'Shockwave ring', lv: 10, cost: 400 },
+    { id: 'snow', name: 'Snowflakes', event: 'Winter Shred: finish week 1' },
   ];
   const STYLES = [
     { id: 'glossy', name: 'Glossy', lv: 1, cost: 0 },
     { id: 'contrast', name: 'High contrast', lv: 1, cost: 0, note: 'Easier to see' },
     { id: 'flat', name: 'Flat', lv: 2, cost: 100 },
     { id: 'pastel', name: 'Pastel', lv: 5, cost: 200 },
+    { id: 'candy', name: 'Candy cane', event: 'Winter Shred: finish week 2' },
   ];
-  const owns = it => !!P().owned[it.id] || levelOf(P().xp).level >= it.lv;
+  const owns = it => !!P().owned[it.id] || (!it.event && levelOf(P().xp).level >= it.lv);
   function applyStyle() {
-    document.body.classList.remove('bs-flat', 'bs-pastel', 'bs-contrast');
+    document.body.classList.remove('bs-flat', 'bs-pastel', 'bs-contrast', 'bs-candy');
     if (P().bstyle !== 'glossy') document.body.classList.add('bs-' + P().bstyle);
   }
 
@@ -1856,7 +1967,7 @@ const Prog = (() => {
     notify(UPI, `Level ${up.level}!`, `+${up.coins} coins${up.unlocks.length ? ' · New style: ' + up.unlocks.join(', ') : ''}`);
   }
   function flush() { quiet = false; const u = pendingUps; pendingUps = []; u.forEach(announceUp); }
-  function mark() { markXp = P().xp; pendingUps = []; quiet = mode === 'campaign' || mode === 'daily'; }
+  function mark() { markXp = P().xp; pendingUps = []; quiet = ['campaign', 'daily', 'advent'].includes(mode); }
   function sinceMark() { const ups = pendingUps; pendingUps = []; quiet = false; return { from: markXp, to: P().xp, ups }; }
 
   // ---------- hooks ----------
@@ -1908,6 +2019,9 @@ const Prog = (() => {
     { id: 'colors_100', name: 'Color Collector', desc: 'Collect 100 board colors', reward: 120, prog: () => [PATH.filter(cleared).length, 100] },
     { id: 'all_powers', name: 'Toolbox', desc: 'Use every power-up at least once', reward: 80, prog: () => [Object.keys(P().pu).length, 4] },
     { id: 'level_10', name: 'Rising Star', desc: 'Reach player level 10', reward: 150, prog: () => [levelOf(P().xp).level, 10] },
+    { id: 'keys_first', name: 'Locksmith', desc: 'Beat a level with keys and padlocks', reward: 60, prog: () => [PATH.filter(i => ['keys', 'gatelock', 'workshop'].includes(LEVELS[i].tier) && cleared(i)).length, 1] },
+    { id: 'winter_champ', name: 'Winter Champion', desc: 'Finish every Winter Shred day through Christmas', reward: 500, prog: () => [Object.keys((S.advent && S.advent.done) || {}).length, 25] },
+    { id: 'perfect_month', name: 'Perfect January', desc: 'Claim all 31 January daily bonuses', reward: 500, prog: () => [Object.keys((S.login && S.login.claimed) || {}).length, 31] },
   ];
   function checkAch(silent) {
     let earned = 0;
@@ -2028,24 +2142,25 @@ const Prog = (() => {
     const card = (it, kind) => {
       const on = (kind === 'fx' ? P().fx : P().bstyle) === it.id, have = owns(it);
       const pv = kind === 'fx'
-        ? `<div class="pv" style="grid-template-columns:1fr"><i style="--c:${COLORS[[0, 3, 6, 9][FX.indexOf(it)]]}"></i></div>`
+        ? `<div class="pv" style="grid-template-columns:1fr"><i style="--c:${COLORS[[0, 3, 6, 9, 7][FX.indexOf(it)]]}"></i></div>`
         : `<div class="pv bs-${it.id}">${[0, 2, 6].map(c => `<i class="cell-pv" style="--c:${COLORS[c]}"></i>`).join('')}</div>`;
       const tag = on ? 'In use' : have ? 'Tap to use' : '';
       return `<button class="scard${on ? ' on' : ''}${have ? '' : ' lockd'}" data-kind="${kind}" data-id="${it.id}">${pv}<b>${it.name}</b>
-        ${have ? `<span class="tag">${it.note && !on ? it.note : tag}</span>` : `<span class="tag">Level ${it.lv}</span><span class="buy">or <i class="coin"></i>${it.cost}</span>`}</button>`;
+        ${have ? `<span class="tag">${it.note && !on ? it.note : tag}</span>` : it.event ? `<span class="tag">${it.event}</span>` : `<span class="tag">Level ${it.lv}</span><span class="buy">or <i class="coin"></i>${it.cost}</span>`}</button>`;
     };
     w.innerHTML = `<div class="cgroup"><h4>Shred effect</h4><span>Tap to see it</span></div><div class="stylegrid">${FX.map(it => card(it, 'fx')).join('')}</div>
       <div class="cgroup"><h4>Block style</h4><span>Colors and symbols stay the same</span></div><div class="stylegrid">${STYLES.map(it => card(it, 'bs')).join('')}</div>
       <p class="note" style="margin-top:12px">You're player level ${lv}. Styles unlock as you level up, or buy them early with coins.</p>`;
     w.querySelectorAll('.scard').forEach(b => b.onclick = () => {
       const list = b.dataset.kind === 'fx' ? FX : STYLES, it = list.find(x => x.id === b.dataset.id);
+      if (!owns(it) && it.event) { b.querySelector('.tag').textContent = it.event; sfx('bump'); return; }
       if (!owns(it)) {
         if (S.coins < it.cost) { b.querySelector('.tag').textContent = `Need ${it.cost - S.coins} more coins`; sfx('bump'); return; }
         S.coins -= it.cost; P().owned[it.id] = 1; setCoins(S.coins, true);
       }
       if (b.dataset.kind === 'fx') { P().fx = it.id; } else { P().bstyle = it.id; applyStyle(); }
       save(); sfx('magic'); renderStyleTab(w);
-      if (b.dataset.kind === 'fx') { const m = document.querySelector('.mini'); if (m) spawnShreds(m.offsetWidth - 10, 30, 6, 44, 'R', COLORS[[0, 3, 6, 9][FX.indexOf(it)]], 18, { box: m, unit: 26, style: it.id }); }
+      if (b.dataset.kind === 'fx') { const m = document.querySelector('.mini'); if (m) spawnShreds(m.offsetWidth - 10, 30, 6, 44, 'R', COLORS[[0, 3, 6, 9, 7][FX.indexOf(it)]], 18, { box: m, unit: 26, style: it.id }); }
     });
   }
 
@@ -2070,7 +2185,7 @@ const Prog = (() => {
     setTimeout(() => notify(UPI, `New: player levels! You're level ${levelOf(P().xp).level}`, `XP from the levels you've beaten${got ? ` and ${got} trophies earned` : ''}. Tap Trophies to see.`), 600);
   }
   return { init, welcomeNote, renderChip, renderTrophies, renderStyleTab, xpHtml, animateXp, flush, mark, sinceMark,
-    onShred, onLevelWon, onDailyWon, onUnstoppableBoard, onPowerUp, levelOf, need, ACH, quests, notify };
+    onShred, onLevelWon, onDailyWon, onUnstoppableBoard, onPowerUp, levelOf, need, ACH, quests, notify, addXp, checkAch, FX, STYLES };
 })();
 
 // Shred effects other than the classic paper strips (also used by the Style tab preview)
@@ -2097,6 +2212,15 @@ function fxBurst(box, gx, gy, gw, gh, side, color, count, u, style) {
         [{ transform: 'translate(0,0)', opacity: 1 }, { transform: `translate(${dir[0] * dist + (vert ? 0 : spread)}px, ${dir[1] * dist + (vert ? spread : 0)}px)`, opacity: 0 }],
         { duration: 600 + Math.random() * 300, delay: 100 + Math.random() * 80, easing: 'steps(6)' });
     }
+  } else if (style === 'snow') { // soft snowflakes drifting out of the gate
+    for (let k = 0; k < count; k++) {
+      const sz = u * (0.22 + Math.random() * 0.2), sx = vert ? cx : gx + Math.random() * gw, sy = vert ? gy + Math.random() * gh : cy;
+      const d = document.createElement('div'); d.className = 'shred'; d.innerHTML = SNOWI; d.style.color = k % 3 ? '#ffffff' : color;
+      Object.assign(d.style, { width: sz + 'px', height: sz + 'px', left: sx + 'px', top: sy + 'px', background: 'none' }); box.appendChild(d);
+      const dist = u * (0.8 + Math.random() * 1.4), spread = (Math.random() - 0.5) * u * 1.6;
+      const a = d.animate([{ transform: 'translate(0,0) rotate(0)', opacity: 1 }, { transform: `translate(${dir[0] * dist + (vert ? 0 : spread)}px, ${dir[1] * dist + (vert ? spread : 0) + u * 0.6}px) rotate(${(Math.random() - .5) * 240}deg)`, opacity: 0 }],
+        { duration: 1100 + Math.random() * 500, delay: 80, easing: 'ease-out', fill: 'both' }); a.onfinish = () => d.remove();
+    }
   } else if (style === 'ring') {
     const r = Math.max(gw, gh);
     for (const [d, sc] of [[0, 2.4], [120, 1.8]]) {
@@ -2107,6 +2231,213 @@ function fxBurst(box, gx, gy, gw, gh, side, color, count, u, style) {
     spawnShreds(gx, gy, gw, gh, side, color, 8, { box, unit: u, style: 'strips' });
   }
 }
+
+
+// =====================================================================================================
+// Events: "Winter Shred" (a puzzle a day Dec 1-25, a prize for each finished week) and the January
+// daily bonus calendar (claim a gift every day, a prize for each full week, a trophy for all 31).
+// =====================================================================================================
+const NOW = () => window.__fakeNow ? new Date(window.__fakeNow) : new Date();
+const Events = (() => {
+  const ADVENT = window.CS_ADVENT || [];
+  const WEEKS_ADV = [[1, 7], [8, 14], [15, 21], [22, 25]];
+  const ADV_PRIZES = [
+    { text: 'Snowflakes effect + 150 coins', coins: 150, give: () => { S.prog.owned.snow = 1; }, note: 'New shred effect: Snowflakes (Colors → Style)' },
+    { text: 'Candy cane blocks + 200 coins', coins: 200, give: () => { S.prog.owned.candy = 1; }, note: 'New block style: Candy cane (Colors → Style)' },
+    { text: '300 coins + 300 XP', coins: 300, give: () => Prog.addXp(300), note: '+300 XP' },
+    { text: 'Winter Champion trophy + 500 coins', coins: 0, give: () => Prog.checkAch(), note: 'Merry Christmas!' },
+  ];
+  const WEEKS_JAN = [[1, 7], [8, 14], [15, 21], [22, 28], [29, 31]];
+  const JAN_PRIZES = [
+    { text: '100 coins + 100 XP', coins: 100, xp: 100 }, { text: '150 coins + 100 XP', coins: 150, xp: 100 },
+    { text: '200 coins + 150 XP', coins: 200, xp: 150 }, { text: '250 coins + 150 XP', coins: 250, xp: 150 },
+    { text: 'All 31 days: Perfect January trophy + 500 coins', coins: 0, xp: 0, all: true },
+  ];
+  const which = () => { const d = NOW(); return d.getMonth() === 11 ? 'advent' : d.getMonth() === 0 ? 'login' : null; };
+  const adv = () => { const y = NOW().getFullYear(); if (!S.advent || S.advent.year !== y) S.advent = { year: y, done: {}, prizes: {} }; return S.advent; };
+  const jan = () => { const y = NOW().getFullYear(); if (!S.login || S.login.year !== y) S.login = { year: y, claimed: {}, prizes: {} }; return S.login; };
+  const today = () => NOW().getDate();
+  const MONTH = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  // weekday of the 1st, for the calendar grid (Mon first)
+  const firstDow = (m) => { const d = new Date(NOW().getFullYear(), m, 1).getDay(); return (d + 6) % 7; };
+
+  function snow(el, n) {
+    if (!el || el.children.length) return;
+    for (let k = 0; k < n; k++) { const f = document.createElement('i'); f.className = 'flake'; const sz = 2 + (k * 7) % 5;
+      Object.assign(f.style, { left: (k * 37) % 100 + '%', width: sz + 'px', height: sz + 'px', animationDuration: 6 + (k * 5) % 7 + 's', animationDelay: -((k * 1.3) % 9) + 's' });
+      f.style.setProperty('--drift', ((k % 5) - 2) * 14 + 'px'); el.appendChild(f); }
+  }
+  function renderButton() {
+    const ev = which(), b = $('eventBtn');
+    $('wSnow').hidden = ev !== 'advent'; if (ev === 'advent') snow($('wSnow'), 34);
+    if (!ev) { b.hidden = true; return; }
+    b.hidden = false; b.classList.toggle('jan', ev === 'login');
+    if (ev === 'advent') {
+      const A = adv(), open = Math.min(25, today()), done = Object.keys(A.done).length, todayOpen = today() <= 25 && !A.done[today()];
+      $('eventName').textContent = 'Winter Shred'; $('eventIcon').innerHTML = GIFTI;
+      $('eventSub').textContent = today() <= 25 ? (todayOpen ? `Day ${today()} is open · ${done}/25 done` : `Day ${today()} done ✓ · ${done}/25`) : `${done}/25 done · catch up until Dec 31`;
+      b.classList.toggle('glow', todayOpen || done < open);
+    } else {
+      const J = jan(), claimedToday = !!J.claimed[today()];
+      $('eventName').textContent = 'Daily Bonus'; $('eventIcon').innerHTML = GIFTI;
+      $('eventSub').textContent = claimedToday ? `Claimed ✓ · come back tomorrow` : `Tap to claim day ${today()}`;
+      b.classList.toggle('glow', !claimedToday);
+    }
+  }
+  function open() { which() === 'advent' ? renderAdvent() : which() === 'login' ? renderLogin() : renderWelcome(); }
+
+  // ----- shared calendar grid: one row per week, the week's prize at the end of the row
+  function grid(weeks, tile, prize, month) {
+    let html = `<div class="dayhead">${['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'].map(d => `<span>${d}</span>`).join('')}<span>PRIZE</span></div>`;
+    weeks.forEach(([a, b], w) => {
+      const cells = []; for (let d = a; d <= b; d++) cells.push(tile(d));
+      while (cells.length < 7) cells.push('<div class="dtile blank"></div>');
+      html += `<div class="week">${cells.join('')}${prize(w)}</div>`;
+    });
+    return html;
+  }
+
+  // ----- Winter Shred
+  let day = 0;
+  function renderAdvent() {
+    cutSounds(); Prog.flush();
+    const A = adv(), t = NOW().getMonth() === 11 ? today() : 0;
+    $('evTitle').textContent = 'Winter Shred'; snow($('evSnow'), 30); $('evSnow').hidden = false;
+    const done = Object.keys(A.done).length;
+    $('evList').innerHTML = `<div class="evhero"><b>${done} of 25 days</b><span>A new winter puzzle every day until Christmas. Finish all the days in a week to win its prize.</span></div>`
+      + grid(WEEKS_ADV, d => {
+        const st = A.done[d], isOpen = d <= t;
+        if (st) return `<button class="dtile done" data-d="${d}"><span>${d}</span><small>${'★'.repeat(st)}</small></button>`;
+        if (!isOpen) return `<div class="dtile gift future"><span>${d}</span></div>`;
+        return `<button class="dtile gift${d === t ? ' today' : ''}" data-d="${d}"><span>${d}</span></button>`;
+      }, w => { const [a, b] = WEEKS_ADV[w], n = b - a + 1, got = Object.keys(A.done).filter(d => d >= a && d <= b).length, won = !!A.prizes[w];
+        return `<div class="wprize${won ? ' won' : ''}" title="${ADV_PRIZES[w].text}">${GIFTI}${won ? 'Won!' : `${got}/${n}`}</div>`; })
+      + `<div class="prizelist">${WEEKS_ADV.map(([a, b], w) => `<div class="row${A.prizes[w] ? ' done' : ''}"><div class="ic">${A.prizes[w] ? CHECKI : GIFTI}</div><div class="mid"><b>${w === 3 ? 'Christmas week' : 'Week ' + (w + 1)} (Dec ${a}–${b})</b><span>${ADV_PRIZES[w].text}</span></div></div>`).join('')}</div>`;
+    $('evList').querySelectorAll('button.dtile').forEach(b => b.onclick = () => startAdvent(+b.dataset.d));
+    document.querySelectorAll('#events .coinNum').forEach(e => { e.textContent = S.coins; });
+    show('events');
+  }
+  function startAdvent(d) {
+    const L = ADVENT[d - 1]; if (!L) return;
+    cutSounds(); Prog.flush(); day = d; Events.day = d;
+    mode = 'advent'; U = null; rescues = 0; resetCombo(); Prog.mark();
+    W = clone(L); W.tier = 'advent'; W.id = `advent-${adv().year}-${d}`;
+    ctx = null; rebuildCtx();
+    pos = ctx.blocks.map(b => b.y * W.w + b.x); moves = 0; extraMoves = 0; used = {}; hist = []; over = false; busy = false; armed = null; timeLeft = 0;
+    show('play');
+    $('lvName').textContent = `Dec ${d}`; $('lvTier').textContent = 'Winter Shred'; $('play').style.setProperty('--tc', '#F2545B');
+    $('movesLabel').textContent = 'Moves left';
+    buildBoard(); updateHud();
+  }
+  function adventWin() {
+    const A = adv(), extra = moves - W.opt, s = starsFor('daily', extra), first = !A.done[day];
+    A.done[day] = Math.max(A.done[day] || 0, s);
+    let coins = first ? 60 + s * 10 : 0, prizeNote = '';
+    WEEKS_ADV.forEach(([a, b], w) => {
+      if (A.prizes[w]) return; for (let d = a; d <= b; d++) if (!A.done[d]) return;
+      A.prizes[w] = 1; coins += ADV_PRIZES[w].coins; ADV_PRIZES[w].give(); prizeNote = `${w === 3 ? 'Christmas week' : 'Week ' + (w + 1)} complete! ${ADV_PRIZES[w].note}`;
+    });
+    save(); setCoins(S.coins + coins, coins > 0);
+    const xpRes = Prog.onLevelWon({ tier: 'advent', stars: s, first, perfect: extra <= 0 && !Object.keys(used).length });
+    const { starsHtml, perfect } = starBlock(s);
+    showCard(`<div class="stars${perfect ? ' perfect' : ''}" aria-label="${s} of 3 stars">${starsHtml}</div>
+      <h3>Day ${day} done!</h3><p>${moves} moves. The best possible is ${W.opt}.</p>
+      ${prizeNote ? `<div class="unlock"><i style="background:linear-gradient(120deg,#c8323c,#23B06A)"></i><div>Weekly prize<b>${prizeNote}</b></div></div>` : ''}
+      ${coins ? `<div class="reward"><i class="coin"></i>+${coins}</div>` : ''}
+      ${Prog.xpHtml(xpRes)}
+      <button class="btn" id="calBtn">Back to the calendar</button><button class="btn alt" id="menuBtn">Menu</button>`);
+    starSounds(s); Prog.animateXp(xpRes, (0.25 + (s - 1) * 0.38 + 1.2) * 1000);
+    $('calBtn').onclick = renderAdvent; $('menuBtn').onclick = renderWelcome;
+  }
+
+  // ----- January daily bonus
+  function claimToday() {
+    const J = jan(), d = today(); if (J.claimed[d]) return;
+    J.claimed[d] = 1; let coins = 25 + Math.min(25, 5 * streak()), note = '';
+    Prog.addXp(25);
+    WEEKS_JAN.forEach(([a, b], w) => {
+      if (J.prizes[w]) return; const pz = JAN_PRIZES[w];
+      if (pz.all) { if (Object.keys(J.claimed).length < 31) return; } else { for (let k = a; k <= b; k++) if (!J.claimed[k]) return; }
+      J.prizes[w] = 1; coins += pz.coins; if (pz.xp) Prog.addXp(pz.xp); note = pz.all ? 'Perfect January!' : `Week ${w + 1} complete! ${pz.text}`;
+    });
+    save(); setCoins(S.coins + coins, true); sfx('coin'); Prog.checkAch();
+    Prog.notify(GIFTI, `Day ${d} claimed: +${coins} coins`, note || (streak() > 1 ? `${streak()}-day streak. Come back tomorrow!` : 'Come back tomorrow for the next one!'));
+    renderLogin();
+  }
+  function streak() { const J = jan(); let n = 0; for (let d = today(); d >= 1 && J.claimed[d]; d--) n++; return n; }
+  function renderLogin() {
+    cutSounds(); Prog.flush();
+    const J = jan(), t = today();
+    $('evTitle').textContent = 'Daily Bonus'; $('evSnow').hidden = true;
+    const claimed = Object.keys(J.claimed).length;
+    $('evList').innerHTML = `<div class="evhero jan"><b>${claimed} of 31 claimed</b><span>Open ColorShred every day in January and tap today's gift. Claim every day of a week to win its prize.</span></div>`
+      + grid(WEEKS_JAN, d => {
+        if (J.claimed[d]) return `<div class="dtile done"><span>${d}</span><small>✓</small></div>`;
+        if (d === t) return `<button class="dtile gift today" data-claim="1"><span>${d}</span><small>CLAIM</small></button>`;
+        return `<div class="dtile gift ${d < t ? 'missed' : 'future'}"><span>${d}</span></div>`;
+      }, w => { const [a, b] = WEEKS_JAN[w], won = !!J.prizes[w], got = Object.keys(J.claimed).filter(d => d >= a && d <= b).length;
+        return `<div class="wprize${won ? ' won' : ''}">${GIFTI}${won ? 'Won!' : `${got}/${b - a + 1}`}</div>`; })
+      + `<div class="prizelist">${WEEKS_JAN.map(([a, b], w) => `<div class="row${J.prizes[w] ? ' done' : ''}"><div class="ic">${J.prizes[w] ? CHECKI : GIFTI}</div><div class="mid"><b>${w === 4 ? 'The whole month' : `Week ${w + 1} (Jan ${a}–${b})`}</b><span>${JAN_PRIZES[w].text}</span></div></div>`).join('')}</div>`;
+    const c = $('evList').querySelector('[data-claim]'); if (c) c.onclick = claimToday;
+    document.querySelectorAll('#events .coinNum').forEach(e => { e.textContent = S.coins; });
+    show('events');
+  }
+  return { renderButton, open, renderAdvent, renderLogin, startAdvent, adventWin, claimToday, day: 0, which };
+})();
+
+// =====================================================================================================
+// Tutorial: three tiny boards with a pointing hand, for brand-new players (and from Settings).
+// =====================================================================================================
+const Tut = (() => {
+  const BOARDS = [
+    { text: 'Drag the red block into the red gate to shred it.', lvl: { w: 4, h: 3, walls: [], gates: [{ s: 'R', p: 1, n: 1, c: 0 }], blocks: [{ c: 0, sh: 0, x: 0, y: 1 }] }, hand: [0, [4.4, 1]] },
+    { text: "Blocks can't pass through each other. Shred the blue block first: slide it up into its gate.", lvl: { w: 4, h: 3, walls: [], gates: [{ s: 'R', p: 1, n: 1, c: 0 }, { s: 'T', p: 2, n: 1, c: 6 }], blocks: [{ c: 0, sh: 0, x: 0, y: 1 }, { c: 6, sh: 2, x: 2, y: 1 }] }, hand: [1, [2, -1.4]] },
+    { text: 'Blocks with arrows only slide the way they point. Every drag is a move, so plan ahead!', lvl: { w: 5, h: 3, walls: [], gates: [{ s: 'R', p: 1, n: 1, c: 4 }], blocks: [{ c: 4, sh: 0, x: 0, y: 1, ax: 1 }] }, hand: [0, [5.4, 1]] },
+  ];
+  let step = 0, hand = null;
+  function start(k) {
+    cutSounds(); step = k; Tut.step = k;
+    const B = BOARDS[k];
+    mode = 'tutorial'; U = null; rescues = 0; resetCombo();
+    W = clone(B.lvl); W.tier = 'tutorial'; W.id = 'tutorial-' + k; W.moves = 999;
+    ctx = null; rebuildCtx(); const r = CS.solve(W); W.opt = W.blocks.length + ((r && r.relocs) || 0);
+    pos = ctx.blocks.map(b => b.y * W.w + b.x); moves = 0; extraMoves = 0; used = {}; hist = []; over = false; busy = false; armed = null; timeLeft = 0;
+    show('play'); $('play').classList.add('tut');
+    $('lvName').textContent = `Tutorial ${k + 1}/3`; $('lvTier').textContent = 'How to play'; $('play').style.setProperty('--tc', '#39A0F0');
+    $('movesLabel').textContent = 'Moves'; $('tutBar').hidden = false; $('tutText').textContent = B.text;
+    buildBoard(); updateHud(); showHand(B.hand);
+  }
+  function showHand([i, [tx, ty]]) {
+    if (hand) hand.remove();
+    const b = W.blocks[i], c = CS.shapeInfo[b.sh].cells[0];
+    hand = document.createElement('div'); hand.className = 'tuthand';
+    hand.innerHTML = '<svg viewBox="0 0 24 24"><path fill="#fff" stroke="#1d1e34" stroke-width="1.4" stroke-linejoin="round" d="M9 11V4.5a1.5 1.5 0 0 1 3 0V10l.2-.5a1.5 1.5 0 0 1 2.8.9l-.1.6.3-.3a1.4 1.4 0 0 1 2.3 1.4l.6-.2a1.4 1.4 0 0 1 1.7 1.9L18 18.5a4.5 4.5 0 0 1-4.2 3H11a4 4 0 0 1-3.2-1.6l-3.4-4.6a1.5 1.5 0 0 1 2.2-2z"/></svg>';
+    const fx = $('stage').querySelector('.field'), off = parseFloat(fx.style.left);
+    const at = (x, y) => [off + (x + 0.35) * cs, off + (y + 0.4) * cs];
+    const [x1, y1] = at(b.x + c[0], b.y + c[1]), [x2, y2] = at(tx, ty);
+    hand.style.left = '0px'; hand.style.top = '0px';
+    $('stage').querySelector('.frame').appendChild(hand);
+    hand.animate([{ transform: `translate(${x1}px, ${y1}px) scale(1)`, opacity: 0 }, { transform: `translate(${x1}px, ${y1}px) scale(.9)`, opacity: 1, offset: .15 },
+      { transform: `translate(${x2}px, ${y2}px) scale(.9)`, opacity: 1, offset: .75 }, { transform: `translate(${x2}px, ${y2}px) scale(1)`, opacity: 0 }], { duration: 1800, iterations: Infinity });
+  }
+  function hideHand() { if (hand) { hand.remove(); hand = null; } }
+  function hide() { hideHand(); const tb = $('tutBar'); if (tb) tb.hidden = true; $('play').classList.remove('tut'); }
+  function win() {
+    over = true; sfx('levelDone');
+    if (step < BOARDS.length - 1) {
+      showCard(`<h3>Nice!</h3><p>${['That\'s all it takes. Each block goes into the gate with its color and symbol.', 'Clearing the way is the whole puzzle.'][step]}</p><button class="btn" id="tNext">Next</button>`);
+      $('tNext').onclick = () => { hideOverlay(); start(step + 1); };
+    } else finish(false);
+  }
+  function finish(skipped) {
+    S.tutDone = true; S.seenRules = true; save(); hide();
+    if (skipped) { hideOverlay(); return startFirst(); }
+    showCard(`<h3>You're ready!</h3><p>Beat levels to earn coins, stars, new colors and XP. Power-ups help when you're stuck.</p><button class="btn" id="tGo">Play level 1</button>`);
+    $('tGo').onclick = () => { hideOverlay(); startFirst(); };
+  }
+  function startFirst() { const n = nextLevel(); startCampaign(n < 0 ? 0 : n, false); }
+  return { start, win, finish, hide, hideHand, step: 0 };
+})();
 
 // ---------- controls ----------
 function undo() {
@@ -2121,6 +2452,8 @@ function restart() {
   if (busy || drag) return;
   if (mode === 'campaign') { S.current = null; startCampaign(li, false); return; }
   if (mode === 'daily') { startDaily(); return; }
+  if (mode === 'advent') { Events.startAdvent(Events.day); return; }
+  if (mode === 'tutorial') { Tut.start(Tut.step); return; }
   // Unstoppable: reset this board; the clock keeps running
   W.blocks = clone(W.__orig); rebuildCtx();
   pos = ctx.blocks.map(b => b.y * W.w + b.x); moves = 0; hist = []; armed = null; clearHint();
@@ -2133,7 +2466,7 @@ function hint() {
   const occ = CS.occupancy(ctx, pos);
   for (let i = 0; i < pos.length; i++) {
     if (pos[i] < 0 || CS.frozen(ctx, pos, i)) continue;
-    const a = CS.reachable(ctx, occ, pos, i).find(a => CS.canExitFrom(ctx, i, a, occ));
+    const a = CS.reachable(ctx, occ, pos, i).find(a => CS.canExitFrom(ctx, i, a, occ, pos));
     if (a != null) return showHint(i, a, 'Drag the glowing block into its gate.');
   }
   const res = CS.solve(W, pos, 40000);
@@ -2167,6 +2500,7 @@ function showRules() {
     <div><b>1</b><span>Drag a block. It slides around other blocks and stops at walls.</span></div>
     <div><b>2</b><span>Push it into a gate of the same color and symbol to shred it. It must fit the gate, and nothing can be in its way.</span></div>
     <div><b>3</b><span>Arrow blocks only slide along their arrows. Ice blocks thaw after you shred the number of blocks shown.</span></div>
+    <div><b>★</b><span>Gold key blocks open the padlock with the same number: on a block or on a gate. Shred the key first.</span></div>
     <div><b>4</b><span>Every drag uses one move. Power-ups cost coins and are limited on each level.</span></div>
     <div><b>5</b><span>Beat a level to unlock the next one, earn coins and win a new board color.</span></div>
   </div><button class="btn" id="okBtn">Got it</button>`);
@@ -2179,6 +2513,7 @@ function showSettings() {
     <p style="margin:14px 0 0">Shred sound (tap to hear it)</p>
     <div class="sndpick">${Object.entries(SHRED_SOUNDS).map(([k, name]) => `<button class="btn alt${(S.shredStyle || 'arcade') === k ? ' on' : ''}" data-snd="${k}">${name}</button>`).join('')}</div>
     <button class="btn alt" id="rulesBtn">How to play</button>
+    <button class="btn alt" id="tutBtn">Replay the tutorial</button>
     <p style="margin:16px 0 6px">Your progress saves on this phone automatically. Copy this backup code somewhere safe to restore it later.</p>
     <textarea id="saveCode" readonly>${code}</textarea>
     <div class="row2"><button class="btn alt" id="copyBtn">Copy code</button><button class="btn alt" id="loadBtn">Load code</button></div>
@@ -2194,6 +2529,7 @@ function showSettings() {
     } catch (e) {}
   });
   $('rulesBtn').onclick = showRules;
+  $('tutBtn').onclick = () => { hideOverlay(); Tut.start(0); };
   $('closeBtn').onclick = () => { hideOverlay(); renderWelcome(); };
   $('copyBtn').onclick = () => {
     const ta = $('saveCode');
@@ -2222,11 +2558,14 @@ function goBack() {
     $('resumeBtn').onclick = hideOverlay; $('quitBtn').onclick = () => { hideOverlay(); endRun(true); };
     return;
   }
-  saveCurrent(); clearHint(); armed = null; renderWelcome();
+  saveCurrent(); clearHint(); armed = null;
+  if (mode === 'advent') return Events.renderAdvent();
+  renderWelcome();
 }
 
 // ---------- wiring ----------
 $('playBtn').onclick = () => {
+  if (!S.tutDone && !Object.keys(S.stars).length && !S.current) return Tut.start(0); // brand-new players get the short tutorial first
   const cur = S.current && idx[S.current.id];
   if (cur != null) return startCampaign(cur, true);
   const n = nextLevel();
@@ -2238,6 +2577,8 @@ $('dailyBtn').onclick = startDaily;
 $('levelsBtn').onclick = renderLevels;
 $('colorsBtn').onclick = renderColors;
 $('trophyBtn').onclick = () => Prog.renderTrophies();
+$('eventBtn').onclick = () => Events.open();
+$('tutSkip').onclick = () => Tut.finish(true);
 $('wLevel').onclick = () => Prog.renderTrophies();
 $('settingsBtn').onclick = showSettings;
 document.querySelectorAll('.backHome').forEach(b => b.onclick = renderWelcome);
@@ -2265,6 +2606,6 @@ try {
   if (ios && navigator.standalone === false && window.top === window && !lsGet('colorshred:hideInstall')) $('installTip').hidden = false;
 } catch (e) {}
 $('installClose').onclick = () => { $('installTip').hidden = true; lsSet('colorshred:hideInstall', '1'); };
-window.__game = { prog: () => S.prog, Prog: () => Prog, pos: () => pos, ctx: () => ctx, level: () => W, cs: () => cs, moves: () => moves, start: startCampaign, unst: startUnstoppable, run: () => U, save: () => S, setTime: t => { timeLeft = t; updateHud(); }, killWorker: () => killWorker(), stallWorker: () => { if (worker) worker.postMessage = () => {}; }, req: st => new Promise(r => requestBoard(st, r)), shredSound: (ac, t, step, style) => shredSound(ac, t, step, style), jingle: (k, ac, t) => JINGLES[k](ac, t), winStyle: (st, kind, ac, t, arg) => WIN_STYLES[st][kind](ac, t, arg), transition: (st, ac, t, d) => TRANSITIONS[st](ac, t, d), combo: () => comboN, daily: startDaily, dayKey, buildDaily, soundState: () => ({ pending: winTimers.length, masterLive: !!master, masterGain: master ? master.gain.value : null }), transitions: () => transitions, loseStyle: (st, ac, t) => st === 'arcade' ? JINGLES.lose(ac, t) : LOSE_STYLES[st](ac, t) };
+window.__game = { prog: () => S.prog, Prog: () => Prog, pos: () => pos, ctx: () => ctx, level: () => W, cs: () => cs, moves: () => moves, start: startCampaign, unst: startUnstoppable, run: () => U, save: () => S, setTime: t => { timeLeft = t; updateHud(); }, killWorker: () => killWorker(), stallWorker: () => { if (worker) worker.postMessage = () => {}; }, req: st => new Promise(r => requestBoard(st, r)), shredSound: (ac, t, step, style) => shredSound(ac, t, step, style), jingle: (k, ac, t) => JINGLES[k](ac, t), winStyle: (st, kind, ac, t, arg) => WIN_STYLES[st][kind](ac, t, arg), transition: (st, ac, t, d) => TRANSITIONS[st](ac, t, d), combo: () => comboN, Events: () => Events, Tut: () => Tut, daily: startDaily, dayKey, buildDaily, soundState: () => ({ pending: winTimers.length, masterLive: !!master, masterGain: master ? master.gain.value : null }), transitions: () => transitions, loseStyle: (st, ac, t) => st === 'arcade' ? JINGLES.lose(ac, t) : LOSE_STYLES[st](ac, t) };
 })();
 </script>

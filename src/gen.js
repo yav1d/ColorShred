@@ -22,6 +22,9 @@ const TIERS = {
   legend:    { w: [7, 7], h: [9, 10], colors: [7, 8], walls: [2, 4], shapes: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16], axisP: 0.35, iceP: 0.14, fill: [0.88, 0.94], target: [7, 99], tries: 240 },
   maze:      { w: [7, 7], h: [8, 9], colors: [4, 6], walls: [4, 7], shapes: [0,1,2,3,4,5,6,7,8,9,10,11,12], axisP: 0.2, iceP: 0.05, fill: [0.78, 0.86], target: [4, 6], tries: 140 },
   arrows:    { w: [6, 7], h: [8, 9], colors: [5, 6], walls: [0, 3], shapes: [0,1,2,3,4,5,6,7,8,9,10,11,12], axisP: 0.8, iceP: 0.05, fill: [0.82, 0.9], target: [4, 6], tries: 140 },
+  keys:      { w: [6, 7], h: [8, 9], colors: [5, 6], walls: [0, 2], shapes: [0,1,2,3,4,5,6,7,8,9,10,11,12], axisP: 0.15, iceP: 0, fill: [0.78, 0.86], target: [3, 6], tries: 140, keyLocks: [1, 3] },
+  gatelock:  { w: [6, 7], h: [8, 9], colors: [5, 6], walls: [0, 2], shapes: [0,1,2,3,4,5,6,7,8,9,10,11,12], axisP: 0.15, iceP: 0, fill: [0.78, 0.86], target: [3, 6], tries: 140, gateLocks: [1, 2] },
+  workshop:  { w: [7, 7], h: [8, 9], colors: [5, 6], walls: [1, 3], shapes: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14], axisP: 0.25, iceP: 0.08, fill: [0.8, 0.88], target: [4, 7], tries: 160, keyLocks: [1, 2], gateLocks: [1, 1] },
   blitz:     { w: [6, 7], h: [8, 9], colors: [5, 6], walls: [0, 3], shapes: [0,1,2,3,4,5,6,7,8,9,10,11,12], axisP: 0.25, iceP: 0.06, fill: [0.82, 0.9], target: [4, 6], tries: 140 },
   frozen:    { w: [7, 7], h: [8, 9], colors: [5, 6], walls: [0, 3], shapes: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14], axisP: 0.2, iceP: 0.4, fill: [0.82, 0.9], target: [4, 7], tries: 160 },
   mythic:    { w: [7, 7], h: [8, 9], colors: [5, 7], walls: [1, 3], shapes: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14], axisP: 0.6, iceP: 0.08, fill: [0.82, 0.9], target: [5, 9], tries: 180 },
@@ -83,6 +86,18 @@ function randomLevel(T) {
   }
   // ice can't exceed blocks-1
   for (const b of lvl.blocks) if (b.ice && b.ice >= lvl.blocks.length) delete b.ice;
+  // Season 3: key blocks that unlock a locked block or a locked gate once they're shredded
+  if (T.keyLocks || T.gateLocks) {
+    const n = lvl.blocks.length, taken = new Set();
+    const any = () => { for (let t = 0; t < 30; t++) { const i = ri(0, n - 1); if (!taken.has(i)) { taken.add(i); return i; } } return -1; };
+    const nk = T.keyLocks ? ri(...T.keyLocks) : 0, ng = T.gateLocks ? ri(...T.gateLocks) : 0;
+    for (let k = 0; k < nk; k++) { const key = any(), lk = any(); if (key < 0 || lk < 0) break; lvl.blocks[lk].lock = key; delete lvl.blocks[lk].ice; delete lvl.blocks[key].ice; }
+    for (let k = 0; k < ng; k++) {
+      const key = any(); if (key < 0) break; delete lvl.blocks[key].ice;
+      const open = lvl.gates.filter(g => g.lock == null && g.c !== lvl.blocks[key].c);
+      if (open.length) pick(open).lock = key;
+    }
+  }
   return lvl;
 }
 
