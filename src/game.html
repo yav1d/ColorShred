@@ -2345,9 +2345,11 @@ const Events = (() => {
       ${prizeNote ? `<div class="unlock"><i style="background:linear-gradient(120deg,#c8323c,#23B06A)"></i><div>Weekly prize<b>${prizeNote}</b></div></div>` : ''}
       ${coins ? `<div class="reward"><i class="coin"></i>+${coins}</div>` : ''}
       ${Prog.xpHtml(xpRes)}
-      <button class="btn" id="calBtn">Back to the calendar</button><button class="btn alt" id="menuBtn">Menu</button>`);
+      <button class="btn" id="calBtn">Back to the calendar</button>
+      ${s < 3 ? `<button class="btn alt" id="replayBtn">Retry for 3 stars</button><p class="goal">Optional: 3 stars needs ${W.opt + (STAR_RULE.daily || [0])[0]} moves or fewer.</p>`
+              : '<button class="btn alt" id="replayBtn">Replay</button>'}<button class="btn alt" id="menuBtn">Menu</button>`);
     starSounds(s); Prog.animateXp(xpRes, (0.25 + (s - 1) * 0.38 + 1.2) * 1000);
-    $('calBtn').onclick = renderAdvent; $('menuBtn').onclick = renderWelcome;
+    $('calBtn').onclick = renderAdvent; $('replayBtn').onclick = () => startAdvent(day); $('menuBtn').onclick = renderWelcome;
   }
 
   // ----- January daily bonus
