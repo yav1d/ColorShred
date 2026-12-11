@@ -6,7 +6,7 @@ let seed = 1234567, capOverride = 0, tierName = '';
 function setSeed(s) { seed = s | 0; }
 const rnd = () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
   t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-const CAP = () => capOverride || (['superhard', 'master', 'legend'].includes(tierName) ? 9000 : 5000);
+const CAP = () => capOverride || (['superhard', 'master', 'legend'].includes(tierName) ? 9000 : ['swivel', 'steel'].includes(tierName) ? 30000 : 5000);
 const ri = (a, b) => a + Math.floor(rnd() * (b - a + 1));
 const pick = arr => arr[Math.floor(rnd() * arr.length)];
 
@@ -27,14 +27,33 @@ const TIERS = {
   workshop:  { w: [7, 7], h: [8, 9], colors: [5, 6], walls: [1, 3], shapes: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14], axisP: 0.25, iceP: 0.08, fill: [0.8, 0.88], target: [4, 7], tries: 160, keyLocks: [1, 2], gateLocks: [1, 1] },
   blitz:     { w: [6, 7], h: [8, 9], colors: [5, 6], walls: [0, 3], shapes: [0,1,2,3,4,5,6,7,8,9,10,11,12], axisP: 0.25, iceP: 0.06, fill: [0.82, 0.9], target: [4, 6], tries: 140 },
   frozen:    { w: [7, 7], h: [8, 9], colors: [5, 6], walls: [0, 3], shapes: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14], axisP: 0.2, iceP: 0.4, fill: [0.82, 0.9], target: [4, 7], tries: 160 },
+  // swivel blocks turn a quarter when tapped; heavy (metal) blocks slide sideways only and drop when unsupported
+  swivel:    { w: [5, 6], h: [6, 7], colors: [3, 4], walls: [0, 1], shapes: [0,1,2,3,4,5,6,7,8,9,10,12,13,17,18,19,20,21], axisP: 0, iceP: 0, fill: [0.55, 0.7], target: [1, 2], tries: 40, swivelP: 0.45, mustUse: 'sw' },
+  steel:     { w: [5, 6], h: [6, 8], colors: [3, 5], walls: [0, 2], shapes: [0,1,2,3,4,5,6,7,8,9,10,12,13,17,18,19,20,21], axisP: 0.08, iceP: 0, fill: [0.62, 0.76], target: [2, 4], tries: 60, swivelP: 0.15, heavyP: 0.25, mustUse: 'hv' },
   mythic:    { w: [7, 7], h: [8, 9], colors: [5, 7], walls: [1, 3], shapes: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14], axisP: 0.6, iceP: 0.08, fill: [0.82, 0.9], target: [5, 9], tries: 180 },
 };
 
 function soloOk(lvl, b) {
-  const l = { ...lvl, blocks: [b] }; const ctx = CS.makeCtx(l);
-  const pos = [b.y * l.w + b.x]; const occ = CS.occupancy(ctx, pos);
-  return CS.reachable(ctx, occ, pos, 0).some(a => CS.canExitFrom(ctx, 0, a, occ));
+  let sh = b.sh;
+  for (let k = 0; k < (b.sw ? 4 : 1); k++) {
+    const si = CS.shapeInfo[sh];
+    if (b.x + si.w <= lvl.w && b.y + si.h <= lvl.h) {
+      const l = { ...lvl, blocks: [{ ...b, sh, sw: 0 }] }; const ctx = CS.makeCtx(l);
+      const pos = CS.settle(ctx, [b.y * l.w + b.x]).pos; const occ = CS.occupancy(ctx, pos);
+      if (ctx.per[0].anchors[pos[0]] >= 0 && CS.reachable(ctx, occ, pos, 0).some(a => CS.canExitFrom(ctx, 0, a, occ))) return true;
+    }
+    sh = CS.ROT[sh]; if (sh < 0) break;
+  }
+  return false;
 }
+// heavy blocks start resting on something: drop them before the board is used
+function settleLevel(lvl) {
+  if (!lvl.blocks.some(b => b.hv)) return lvl;
+  const ctx = CS.makeCtx(lvl), pos = CS.settle(ctx, ctx.blocks.map(b => b.y * lvl.w + b.x)).pos;
+  lvl.blocks.forEach((b, i) => { b.x = pos[i] % lvl.w; b.y = Math.floor(pos[i] / lvl.w); });
+  return lvl;
+}
+const canSwivel = sh => CS.ROT[sh] >= 0 && CS.ROT[sh] !== sh;
 function randomLevel(T) {
   const w = ri(...T.w), h = ri(...T.h);
   const nColors = ri(...T.colors);
@@ -67,13 +86,17 @@ function randomLevel(T) {
     const x = ri(0, w - si.w), y = ri(0, h - si.h);
     if (si.cells.some(([dx, dy]) => occ[(y + dy) * w + x + dx])) continue;
     let ax = 0; if (rnd() < T.axisP) ax = rnd() < 0.5 ? 1 : 2;
-    // colors whose gates could accept this shape+axis
-    const okC = colors.filter(c => gates.some(g => g.c === c && (
-      ((g.s === 'L' || g.s === 'R') && ax !== 2 && g.n >= si.h) || ((g.s === 'T' || g.s === 'B') && ax !== 1 && g.n >= si.w))));
+    const hv = T.heavyP && rnd() < T.heavyP, sw = !hv && T.swivelP && canSwivel(sh) && rnd() < T.swivelP;
+    if (hv || sw) ax = hv ? 1 : 0;
+    // colors whose gates could accept this shape+axis (a swivel block may use either way round)
+    const sis = sw ? [si, CS.shapeInfo[CS.ROT[sh]]] : [si];
+    const okC = colors.filter(c => gates.some(g => g.c === c && sis.some(q => (
+      ((g.s === 'L' || g.s === 'R') && ax !== 2 && g.n >= q.h) || ((g.s === 'T' || g.s === 'B') && ax !== 1 && g.n >= q.w)))));
     if (!okC.length) continue;
     const c = pick(okC);
     const b = { c, sh, x, y };
-    if (ax) b.ax = ax;
+    if (ax && !hv) b.ax = ax;
+    if (hv) b.hv = 1; if (sw) b.sw = 1;
     if (!soloOk(lvl, b)) {
       // a one-way block needs a gate in line with it: try the other colors before giving up on it
       const alt = ax ? okC.find(cc => cc !== c && soloOk(lvl, { ...b, c: cc })) : undefined;
@@ -86,6 +109,7 @@ function randomLevel(T) {
   }
   // ice can't exceed blocks-1
   for (const b of lvl.blocks) if (b.ice && b.ice >= lvl.blocks.length) delete b.ice;
+  settleLevel(lvl);
   // Season 3: key blocks that unlock a locked block or a locked gate once they're shredded
   if (T.keyLocks || T.gateLocks) {
     const n = lvl.blocks.length, taken = new Set();
@@ -103,6 +127,7 @@ function randomLevel(T) {
 
 // Necessary condition: every block can reach an exit on a board with only walls.
 function precheck(lvl) {
+  if (CS.special(lvl)) return lvl.blocks.every(b => soloOk(lvl, b)) && (!lvl.blocks.length || true);
   const ctx = CS.makeCtx(lvl);
   for (let i = 0; i < ctx.blocks.length; i++) {
     const pos = ctx.blocks.map(() => -1); const b = ctx.blocks[i]; pos[i] = b.y * ctx.w + b.x;
@@ -130,8 +155,12 @@ function mutate(lvl, T) {
       const x = ri(0, L.w - si.w), y = ri(0, L.h - si.h);
       if (!si.cells.some(([dx, dy]) => occ[(y + dy) * L.w + x + dx])) { b.x = x; b.y = y; break; }
     }
-  } else if (op < 0.75 && L.blocks.length) { // toggle axis
-    const b = pick(L.blocks); b.ax = b.ax ? 0 : (rnd() < 0.5 ? 1 : 2); if (!b.ax) delete b.ax;
+  } else if (op < 0.75 && L.blocks.length) { // toggle axis (or, on swivel boards, a swivel)
+    const b = pick(L.blocks);
+    if (b.hv) return lvl;
+    if (T.swivelP && canSwivel(b.sh) && rnd() < 0.6) { if (b.sw) { if (L.blocks.filter(o => o.sw).length < 2) return lvl; delete b.sw; } else { b.sw = 1; delete b.ax; } return settleLevel(L); }
+    if (b.sw) return lvl;
+    b.ax = b.ax ? 0 : (rnd() < 0.5 ? 1 : 2); if (!b.ax) delete b.ax;
   } else if (op < 0.9) { // move a gate
     const g = pick(L.gates); const len = (g.s === 'L' || g.s === 'R') ? L.h : L.w;
     const np = ri(0, len - g.n);
@@ -141,12 +170,12 @@ function mutate(lvl, T) {
     const len = (g.s === 'L' || g.s === 'R') ? L.h : L.w; if (g.p + g.n > len) g.p = len - g.n;
     if (L.gates.some(o => o !== g && o.s === g.s && g.p < o.p + o.n + 1 && o.p < g.p + g.n + 1)) return lvl;
   }
-  return L;
+  return settleLevel(L);
 }
 
 function makeLevel(T) {
   let best = null, bestS = -1;
-  for (let t = 0; t < 400 && bestS < 0; t++) { const l = randomLevel(T); const s = score(l); if (s >= 0) { best = l; bestS = s; } }
+  for (let t = 0; t < 400 && bestS < 0; t++) { const l = randomLevel(T); if (T.mustUse && !l.blocks.some(b => b[T.mustUse])) continue; const s = score(l); if (s >= 0) { best = l; bestS = s; } }
   if (!best) return { lvl: null, relocs: -1 };
   for (let it = 0; it < T.tries && bestS < T.target[0]; it++) {
     const m = mutate(best, T); const s = score(m);
