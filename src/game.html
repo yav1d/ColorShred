@@ -445,6 +445,33 @@ textarea { width: 100%; box-sizing: border-box; min-height: 90px; border-radius:
 .wprize { border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 4px 2px; background: #ffffff10; font-size: 9px; color: var(--muted); text-align: center; }
 .wprize svg { width: 22px; height: 22px; color: var(--accent); }
 .wprize.won { background: var(--accent); color: #241a00; } .wprize.won svg { color: #241a00; }
+.wprize.won .stk { width: 30px; height: 30px; margin: -4px 0 -2px; }
+/* stickers: white die-cut edge, soft shadow, ink outline; rare ones get a gold edge */
+.stk { display: block; overflow: visible; filter: drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff) drop-shadow(0 4px 5px #0006); }
+.stk.rare { filter: drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff) drop-shadow(2px 0 0 #F2C230) drop-shadow(-2px 0 0 #F2C230) drop-shadow(0 2px 0 #F2C230) drop-shadow(0 -2px 0 #F2C230) drop-shadow(0 4px 5px #0006); }
+.stk .ink :not(text):not([stroke]):not([fill="none"]) { stroke: #0000004d; stroke-width: 1.6; }
+.stk.locked { filter: brightness(0) opacity(.13); }
+
+.bookbtn { display: flex; align-items: center; gap: 12px; width: 100%; margin: 12px 0 0; padding: 10px 14px; border-radius: 16px; background: #FFF6E6; color: #5b4a36; text-align: left; position: relative; z-index: 1; }
+.bookbtn .stk { width: 40px; height: 40px; flex: none; }
+.bookbtn b { display: block; font-family: var(--display); font-weight: 400; font-size: 19px; color: #3c2f20; } .bookbtn span { font-size: 12.5px; }
+.bookbtn .chev2 { margin-left: auto; font-size: 22px; opacity: .5; }
+/* sticker book: cream paper pages */
+.bpage { margin-top: 12px; padding: 16px 14px 18px; border-radius: 22px; color: #5b4a36; position: relative; overflow: hidden;
+  background: radial-gradient(#e8dcc6 1px, transparent 1.4px) 0 0 / 16px 16px, #FFF6E6; box-shadow: inset 0 0 0 2px #ffffff80, 0 6px 16px #0005; }
+.bpage h3 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 24px; color: #3c2f20; }
+.bpage .sub { font-size: 12.5px; }
+.bpage .ribbon { position: absolute; top: 0; right: 18px; width: 34px; height: 46px; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%); }
+.bgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px 10px; margin-top: 16px; }
+.bslot { text-align: center; font-size: 11.5px; line-height: 1.2; }
+.bslot .spot { aspect-ratio: 1; border-radius: 18px; border: 2.5px dashed #d8c7a8; display: grid; place-items: center; padding: 10%; }
+.bslot.got .spot { border-color: transparent; }
+.bslot .spot .stk { width: 100%; height: 100%; }
+.bslot.got .spot .stk { animation: none; }
+.bslot b { display: block; margin-top: 6px; font-size: 12px; color: #3c2f20; }
+.bslot.new .spot { animation: stickOn .6s cubic-bezier(.3,1.5,.5,1) both; }
+@keyframes stickOn { from { transform: scale(1.6) rotate(-14deg); opacity: 0; } }
+.unlock .stk { width: 46px; height: 46px; flex: none; }
 .dayhead { display: grid; grid-template-columns: repeat(7, 1fr) 58px; gap: 6px; margin-top: 14px; font-size: 10px; color: var(--muted); text-align: center; letter-spacing: 1px; position: relative; z-index: 1; }
 .prizelist { margin-top: 14px; position: relative; z-index: 1; }
 /* tutorial */
@@ -550,6 +577,14 @@ textarea { width: 100%; box-sizing: border-box; min-height: 90px; border-radius:
 </div>
 
 <!-- Trophies -->
+<div id="stickers" class="screen" hidden>
+  <div class="head">
+    <button class="icon-btn" id="bookBack" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <h2>Sticker book</h2>
+    <span class="coins"><i class="coin"></i><span class="coinNum">0</span></span>
+  </div>
+  <div class="scroll" style="flex:1;min-height:0"><div class="list" id="bookList"></div></div>
+</div>
 <div id="trophies" class="screen" hidden>
   <div class="head">
     <button class="icon-btn backHome" aria-label="Back to menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -1137,7 +1172,7 @@ function sfx(kind, arg) {
 }
 
 // ---------- screens ----------
-const SCREENS = ['welcome', 'levels', 'colors', 'play', 'trophies', 'events'];
+const SCREENS = ['welcome', 'levels', 'colors', 'play', 'trophies', 'events', 'stickers'];
 function show(name) { SCREENS.forEach(s => { $(s).hidden = s !== name; }); hideOverlay(); }
 function renderWelcome() {
   cutSounds(); Prog.flush(); Prog.renderChip(); Events.renderButton(); Tut.hide();
@@ -2221,7 +2256,7 @@ const Prog = (() => {
     const L = levelOf(P().xp), q = quests(), got = ACH.filter(a => P().ach[a.id]).length;
     const fmt = n => n.toLocaleString();
     const rowP = (c, t) => `<div class="pbar"><i style="width:${Math.min(100, 100 * c / t).toFixed(1)}%"></i></div>`;
-    $('trophyList').innerHTML = `
+    $('trophyList').innerHTML = bookButton() + `
       <div class="pcard"><div class="pring" style="--pct:${(100 * L.into / L.need).toFixed(1)}%"><b>${L.level}<small>LEVEL</small></b></div>
         <div class="pinfo"><h3>Player level ${L.level}</h3><p>${fmt(L.into)} / ${fmt(L.need)} XP to level ${L.level + 1}</p><p>Earn XP by shredding blocks and winning.</p></div></div>
       <div class="stats">
@@ -2240,6 +2275,7 @@ const Prog = (() => {
         return `<div class="row${done ? ' done' : ''}"><div class="ic">${TROPHY}</div><div class="mid"><b>${a.name}</b><span>${a.desc}${done ? '' : ` · ${fmt(Math.min(c, t))} / ${fmt(t)}`}</span>${done ? '' : rowP(c, t)}</div>
           <span class="rw">${done ? 'Earned' : `<i class="coin"></i>${a.reward}`}</span></div>`; }).join('')}`;
     document.querySelectorAll('#trophies .coinNum').forEach(e => { e.textContent = S.coins; });
+    $('trophyList').querySelector('[data-book]').onclick = () => renderBook(renderTrophies);
     show('trophies');
   }
 
@@ -2345,20 +2381,70 @@ function fxBurst(box, gx, gy, gw, gh, side, color, count, u, style) {
 // daily bonus calendar (claim a gift every day, a prize for each full week, a trophy for all 31).
 // =====================================================================================================
 const NOW = () => window.__fakeNow ? new Date(window.__fakeNow) : new Date();
+// =====================================================================================================
+// Sticker book: one sticker per finished calendar week (Christmas in December, San Sebastián in January)
+// =====================================================================================================
+// Sticker art: each sticker is drawn in a 100x100 box; the page adds the white die-cut edge and shadow.
+// One sticker per week: the weekly prize of the Winter Shred calendar and the January daily bonus.
+const STICKERS = [
+  { id: 'x_tree', set: 'xmas', w: 0, name: 'Christmas tree', art: `<rect x="44" y="70" width="12" height="16" rx="2" fill="#8B5A2B"/><path d="M50 10 80 44H66l20 28H14l20-28H20z" fill="#23B06A"/><path d="M50 10 80 44H66l20 28H50z" fill="#1A8F55"/><circle cx="40" cy="42" r="4.5" fill="#F2545B"/><circle cx="60" cy="58" r="4.5" fill="#FFC93C"/><circle cx="34" cy="62" r="4.5" fill="#39A0F0"/><circle cx="63" cy="36" r="4" fill="#E9509F"/><circle cx="50" cy="50" r="3.5" fill="#fff"/><path d="m50 1 3.6 7.2 8 1.2-5.8 5.6 1.4 8L50 19.2l-7.2 3.8 1.4-8-5.8-5.6 8-1.2z" fill="#FFC93C"/>` },
+  { id: 'x_gift', set: 'xmas', w: 1, name: 'Present', art: `<rect x="16" y="42" width="68" height="48" rx="5" fill="#39A0F0"/><rect x="12" y="30" width="76" height="16" rx="4" fill="#4F63E8"/><rect x="44" y="30" width="12" height="60" fill="#FFC93C"/><path d="M50 31c-8-16-26-20-26-8 0 6 12 9 26 8zM50 31c8-16 26-20 26-8 0 6-12 9-26 8z" fill="#FFC93C"/><circle cx="50" cy="30" r="5" fill="#E0A800"/>` },
+  { id: 'x_reindeer', set: 'xmas', w: 2, name: 'Reindeer', art: `<path d="M36 34q-12-10-10-26M29 20q-10-1-15-9M64 34q12-10 10-26M71 20q10-1 15-9" stroke="#7A4A21" stroke-width="5.5" fill="none" stroke-linecap="round"/><ellipse cx="25" cy="46" rx="10" ry="5.5" fill="#A0673A" transform="rotate(-25 25 46)"/><ellipse cx="75" cy="46" rx="10" ry="5.5" fill="#A0673A" transform="rotate(25 75 46)"/><path d="M50 30q24 0 24 26 0 24-24 36-24-12-24-36 0-26 24-26z" fill="#A0673A"/><ellipse cx="50" cy="76" rx="15" ry="11" fill="#E2C29A"/><circle cx="41" cy="54" r="4.2" fill="#2A1A0A"/><circle cx="59" cy="54" r="4.2" fill="#2A1A0A"/><circle cx="42.4" cy="52.6" r="1.5" fill="#fff"/><circle cx="60.4" cy="52.6" r="1.5" fill="#fff"/><circle cx="50" cy="70" r="8.5" fill="#E23B4A"/><circle cx="47" cy="67" r="2.6" fill="#fff" opacity=".7"/><path d="M44 81q6 4 12 0" stroke="#7A4A21" stroke-width="2.4" fill="none" stroke-linecap="round"/>` },
+  { id: 'x_santa', set: 'xmas', w: 3, rare: 1, name: 'Santa', art: `<path d="M20 42q14-34 48-30 14 4 18 20l-10 2q-6-10-16-8 4 8 10 16z" fill="#E23B4A"/><circle cx="84" cy="34" r="7" fill="#fff"/><ellipse cx="50" cy="58" rx="22" ry="17" fill="#F5C9A5"/><path d="M24 58q0 38 26 38t26-38q-6 16-26 16T24 58z" fill="#fff"/><rect x="16" y="36" width="68" height="13" rx="6.5" fill="#fff"/><circle cx="42" cy="56" r="3" fill="#2A1A0A"/><circle cx="58" cy="56" r="3" fill="#2A1A0A"/><circle cx="35" cy="63" r="4" fill="#F28C8C" opacity=".7"/><circle cx="65" cy="63" r="4" fill="#F28C8C" opacity=".7"/><circle cx="50" cy="63" r="4.2" fill="#E8967A"/><path d="M50 68q-9-7-17 1 9 5 17-1zM50 68q9-7 17 1-9 5-17-1z" fill="#F1F1F1" stroke="#D5D5D5" stroke-width="1"/>` },
+  { id: 's_pandero', set: 'sanse', w: 0, name: 'Pandero de plena', art: `<circle cx="50" cy="50" r="42" fill="#8B5A2B"/><circle cx="50" cy="50" r="34" fill="#F3E2C0"/><circle cx="50" cy="50" r="38" fill="none" stroke="#C9A227" stroke-width="2.4" stroke-dasharray="2 6"/><path d="M22 60q28 14 56 0" stroke="#E23B4A" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M26 69q24 10 48 0" stroke="#0050F0" stroke-width="5" fill="none" stroke-linecap="round"/><text x="50" y="50" font-size="17" font-weight="900" fill="#0050F0" text-anchor="middle" font-family="Nunito,Arial,sans-serif">¡Plena!</text>` },
+  { id: 's_vejigante', set: 'sanse', w: 1, name: 'Vejigante', art: `<path d="M30 38 12 6l30 22zM42 30 36 0l16 26zM58 28 66 0l2 30zM70 36 92 10 78 44z" fill="#FFC93C"/><path d="M42 30 36 0l16 26z" fill="#23B06A"/><path d="M58 28 66 0l2 30z" fill="#39A0F0"/><path d="M70 36 92 10 78 44z" fill="#9A5BE8"/><path d="M50 28q30 0 32 30 0 30-32 36-32-6-32-36 2-30 32-30z" fill="#E23B4A"/><circle cx="30" cy="44" r="3.4" fill="#FFC93C"/><circle cx="70" cy="44" r="3.4" fill="#FFC93C"/><circle cx="50" cy="38" r="3.4" fill="#FFC93C"/><circle cx="26" cy="68" r="3" fill="#FFC93C"/><circle cx="74" cy="68" r="3" fill="#FFC93C"/><ellipse cx="38" cy="54" rx="8" ry="6" fill="#1B1B1B"/><ellipse cx="62" cy="54" rx="8" ry="6" fill="#1B1B1B"/><circle cx="40" cy="52" r="2" fill="#fff"/><circle cx="64" cy="52" r="2" fill="#fff"/><path d="M32 70q18 12 36 0-18 20-36 0z" fill="#1B1B1B"/><path d="M37 72l4 6 4-5 4 6 4-6 4 5 4-6" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/>` },
+  { id: 's_cabezudo', set: 'sanse', w: 2, name: 'Cabezudo', art: `<path d="M36 74h28l8 24H28z" fill="#39A0F0"/><path d="M40 74h20l-10 12z" fill="#fff"/><circle cx="50" cy="46" r="30" fill="#E8B48A"/><ellipse cx="50" cy="20" rx="38" ry="7" fill="#E9C46A"/><path d="M30 20q20-22 40 0z" fill="#E9C46A"/><path d="M30 18h40v4H30z" fill="#E23B4A"/><circle cx="39" cy="42" r="7" fill="#fff"/><circle cx="61" cy="42" r="7" fill="#fff"/><circle cx="40" cy="43" r="3.4" fill="#1B1B1B"/><circle cx="60" cy="43" r="3.4" fill="#1B1B1B"/><circle cx="31" cy="56" r="5" fill="#F28C8C" opacity=".7"/><circle cx="69" cy="56" r="5" fill="#F28C8C" opacity=".7"/><path d="M38 56q12-6 24 0-12 4-24 0z" fill="#5B3A1A"/><path d="M38 62q12 12 24 0" stroke="#7A2E2E" stroke-width="3.4" fill="none" stroke-linecap="round"/>` },
+  { id: 's_piragua', set: 'sanse', w: 3, name: 'Piragua', art: `<path d="M28 46l22 50 22-50z" fill="#CFE6FF"/><path d="M33 56l34 0M37 66h26M42 77h16" stroke="#8DB8E8" stroke-width="2.6"/><path d="M22 48q0-34 28-36 28 2 28 36z" fill="#F2545B"/><path d="M50 12q28 2 28 36H50z" fill="#39A0F0"/><path d="M20 46h60" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="36" cy="28" r="2.4" fill="#fff"/><circle cx="62" cy="24" r="2.4" fill="#fff"/><circle cx="46" cy="36" r="2" fill="#fff"/><circle cx="68" cy="38" r="2" fill="#fff"/><rect x="60" y="2" width="5" height="26" rx="2" fill="#FFC93C" transform="rotate(20 62 15)"/>` },
+  { id: 's_bandera', set: 'sanse', w: 4, rare: 1, name: 'Bandera de Puerto Rico', art: `<rect x="8" y="22" width="84" height="56" rx="3" fill="#fff"/><rect x="8" y="22" width="84" height="11.2" rx="3" fill="#ED0000"/><rect x="8" y="44.4" width="84" height="11.2" fill="#ED0000"/><rect x="8" y="66.8" width="84" height="11.2" rx="3" fill="#ED0000"/><path d="M8 22l44 28-44 28z" fill="#0050F0"/><path d="m22 41 2.4 5.6 6 .4-4.6 3.9 1.5 5.9L22 53.4l-5.3 3.4 1.5-5.9-4.6-3.9 6-.4z" fill="#fff"/>` },
+];
+let stkN = 0;
+// a sticker: the art, a gloss across the top and shade at the bottom (only on the art), and an ink outline;
+// the white (or gold, for rare ones) die-cut edge and shadow come from CSS
+function stickerSvg(s, cls) {
+  const k = ++stkN;
+  return `<svg class="stk${s.rare ? ' rare' : ''}${cls ? ' ' + cls : ''}" viewBox="-4 -4 108 108" aria-label="${s.name}"><defs>
+    <filter id="sw${k}"><feColorMatrix type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0"/></filter>
+    <mask id="sm${k}"><g filter="url(#sw${k})">${s.art}</g></mask>
+    <linearGradient id="sg${k}" x1="0" y1="0" x2=".55" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset=".32" stop-color="#fff" stop-opacity=".12"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".2"/></linearGradient></defs>
+    <g class="ink">${s.art}</g><rect x="-4" y="-4" width="108" height="108" fill="url(#sg${k})" mask="url(#sm${k})"/></svg>`;
+}
+const STK = id => STICKERS.find(s => s.id === id);
+const stickerFor = (set, w) => STICKERS.find(s => s.set === set && s.w === w);
+const BOOK = [
+  { set: 'xmas', title: 'Winter Shred', sub: 'Christmas · win a sticker for every finished week of the December calendar', color: '#E23B4A', week: w => w === 3 ? 'Christmas week' : `Week ${w + 1}` },
+  { set: 'sanse', title: 'Fiestas de la Calle', sub: 'San Sebastián · win a sticker for every finished week of the January daily bonus', color: '#0050F0', week: w => w === 4 ? 'All 31 days' : `Week ${w + 1}` },
+];
+function giveSticker(id) { if (!S.stickers) S.stickers = {}; if (S.stickers[id]) return false; S.stickers[id] = Date.now(); S.newStickers = (S.newStickers || []).concat(id); return true; }
+let bookBack = null;
+function renderBook(back) {
+  cutSounds(); if (back) bookBack = back;
+  const own = S.stickers || {}, fresh = S.newStickers || [];
+  $('bookList').innerHTML = BOOK.map(pg => { const list = STICKERS.filter(s => s.set === pg.set), got = list.filter(s => own[s.id]).length;
+    return `<div class="bpage"><i class="ribbon" style="background:${pg.color}"></i><h3>${pg.title}</h3><div class="sub">${pg.sub} · ${got} of ${list.length}</div>
+      <div class="bgrid">${list.map((s, k) => { const has = !!own[s.id];
+        return `<div class="bslot${has ? ' got' : ''}${has && fresh.includes(s.id) ? ' new' : ''}"><div class="spot" style="${has ? `transform:rotate(${[-6, 4, -3, 7, -5][k % 5]}deg)` : ''}">${stickerSvg(s, has ? '' : 'locked')}</div>
+          <b>${has ? s.name : '?'}</b>${pg.week(s.w)}</div>`; }).join('')}</div></div>`; }).join('');
+  S.newStickers = []; save();
+  document.querySelectorAll('#stickers .coinNum').forEach(e => { e.textContent = S.coins; });
+  show('stickers');
+}
+const bookButton = () => { const n = Object.keys(S.stickers || {}).length, last = STICKERS.filter(s => (S.stickers || {})[s.id]).pop();
+  return `<button class="bookbtn" data-book="1">${stickerSvg(last || STICKERS[0], last ? '' : 'locked')}<div><b>Sticker book</b><span>${n} of ${STICKERS.length} stickers${(S.newStickers || []).length ? ' · new!' : ''}</span></div><span class="chev2">›</span></button>`; };
+
 const Events = (() => {
   const ADVENT = window.CS_ADVENT || [];
   const WEEKS_ADV = [[1, 7], [8, 14], [15, 21], [22, 25]];
   const ADV_PRIZES = [
-    { text: 'Snowflakes effect + 150 coins', coins: 150, give: () => { S.prog.owned.snow = 1; }, note: 'New shred effect: Snowflakes (Colors → Style)' },
-    { text: 'Candy cane blocks + 200 coins', coins: 200, give: () => { S.prog.owned.candy = 1; }, note: 'New block style: Candy cane (Colors → Style)' },
-    { text: '300 coins + 300 XP', coins: 300, give: () => Prog.addXp(300), note: '+300 XP' },
-    { text: 'Winter Champion trophy + 500 coins', coins: 0, give: () => Prog.checkAch(), note: 'Merry Christmas!' },
+    { text: 'Christmas tree sticker + Snowflakes effect + 150 coins', coins: 150, give: () => { S.prog.owned.snow = 1; }, note: 'New shred effect: Snowflakes (Colors → Style)' },
+    { text: 'Present sticker + Candy cane blocks + 200 coins', coins: 200, give: () => { S.prog.owned.candy = 1; }, note: 'New block style: Candy cane (Colors → Style)' },
+    { text: 'Reindeer sticker + 300 coins + 300 XP', coins: 300, give: () => Prog.addXp(300), note: '+300 XP' },
+    { text: 'Santa sticker (rare) + Winter Champion trophy + 500 coins', coins: 0, give: () => Prog.checkAch(), note: 'Merry Christmas!' },
   ];
   const WEEKS_JAN = [[1, 7], [8, 14], [15, 21], [22, 28], [29, 31]];
   const JAN_PRIZES = [
-    { text: '100 coins + 100 XP', coins: 100, xp: 100 }, { text: '150 coins + 100 XP', coins: 150, xp: 100 },
-    { text: '200 coins + 150 XP', coins: 200, xp: 150 }, { text: '250 coins + 150 XP', coins: 250, xp: 150 },
-    { text: 'All 31 days: Perfect January trophy + 500 coins', coins: 0, xp: 0, all: true },
+    { text: 'Pandero sticker + 100 coins + 100 XP', coins: 100, xp: 100 }, { text: 'Vejigante sticker + 150 coins + 100 XP', coins: 150, xp: 100 },
+    { text: 'Cabezudo sticker + 200 coins + 150 XP', coins: 200, xp: 150 }, { text: 'Piragua sticker + 250 coins + 150 XP', coins: 250, xp: 150 },
+    { text: 'All 31 days: Puerto Rico flag sticker (rare) + Perfect January trophy + 500 coins', coins: 0, xp: 0, all: true },
   ];
   const which = () => { const d = NOW(); return d.getMonth() === 11 ? 'advent' : d.getMonth() === 0 ? 'login' : null; };
   const adv = () => { const y = NOW().getFullYear(); if (!S.advent || S.advent.year !== y) S.advent = { year: y, done: {}, prizes: {} }; return S.advent; };
@@ -2374,7 +2460,12 @@ const Events = (() => {
       Object.assign(f.style, { left: (k * 37) % 100 + '%', width: sz + 'px', height: sz + 'px', animationDuration: 6 + (k * 5) % 7 + 's', animationDelay: -((k * 1.3) % 9) + 's' });
       f.style.setProperty('--drift', ((k % 5) - 2) * 14 + 'px'); el.appendChild(f); }
   }
+  function syncStickers() { // weeks won before the sticker book existed still get their sticker
+    if (S.advent) Object.keys(S.advent.prizes || {}).forEach(w => { const st = stickerFor('xmas', +w); if (st) giveSticker(st.id); });
+    if (S.login) Object.keys(S.login.prizes || {}).forEach(w => { const st = stickerFor('sanse', +w); if (st) giveSticker(st.id); });
+  }
   function renderButton() {
+    syncStickers();
     const ev = which(), b = $('eventBtn');
     $('wSnow').hidden = ev !== 'advent'; if (ev === 'advent') snow($('wSnow'), 34);
     if (!ev) { b.hidden = true; return; }
@@ -2411,16 +2502,17 @@ const Events = (() => {
     const A = adv(), t = NOW().getMonth() === 11 ? today() : 0;
     $('evTitle').textContent = 'Winter Shred'; snow($('evSnow'), 30); $('evSnow').hidden = false;
     const done = Object.keys(A.done).length;
-    $('evList').innerHTML = `<div class="evhero"><b>${done} of 25 days</b><span>A new winter puzzle every day until Christmas. Finish all the days in a week to win its prize.</span></div>`
+    $('evList').innerHTML = `<div class="evhero"><b>${done} of 25 days</b><span>A new winter puzzle every day until Christmas. Finish all the days in a week to win its prize and a sticker.</span></div>` + bookButton()
       + grid(WEEKS_ADV, d => {
         const st = A.done[d], isOpen = d <= t;
         if (st) return `<button class="dtile done" data-d="${d}"><span>${d}</span><small>${'★'.repeat(st)}</small></button>`;
         if (!isOpen) return `<div class="dtile gift future"><span>${d}</span></div>`;
         return `<button class="dtile gift${d === t ? ' today' : ''}" data-d="${d}"><span>${d}</span></button>`;
       }, w => { const [a, b] = WEEKS_ADV[w], n = b - a + 1, got = Object.keys(A.done).filter(d => d >= a && d <= b).length, won = !!A.prizes[w];
-        return `<div class="wprize${won ? ' won' : ''}" title="${ADV_PRIZES[w].text}">${GIFTI}${won ? 'Won!' : `${got}/${n}`}</div>`; })
+        return `<div class="wprize${won ? ' won' : ''}" title="${ADV_PRIZES[w].text}">${won ? stickerSvg(stickerFor('xmas', w)) : GIFTI}${won ? 'Won!' : `${got}/${n}`}</div>`; })
       + `<div class="prizelist">${WEEKS_ADV.map(([a, b], w) => `<div class="row${A.prizes[w] ? ' done' : ''}"><div class="ic">${A.prizes[w] ? CHECKI : GIFTI}</div><div class="mid"><b>${w === 3 ? 'Christmas week' : 'Week ' + (w + 1)} (Dec ${a}–${b})</b><span>${ADV_PRIZES[w].text}</span></div></div>`).join('')}</div>`;
     $('evList').querySelectorAll('button.dtile').forEach(b => b.onclick = () => startAdvent(+b.dataset.d));
+    $('evList').querySelector('[data-book]').onclick = () => renderBook(renderAdvent);
     document.querySelectorAll('#events .coinNum').forEach(e => { e.textContent = S.coins; });
     show('events');
   }
@@ -2439,10 +2531,10 @@ const Events = (() => {
   function adventWin() {
     const A = adv(), extra = moves - W.opt, s = starsFor('daily', extra), first = !A.done[day];
     A.done[day] = Math.max(A.done[day] || 0, s);
-    let coins = first ? 60 + s * 10 : 0, prizeNote = '';
+    let coins = first ? 60 + s * 10 : 0, prizeNote = '', prizeSt = null;
     WEEKS_ADV.forEach(([a, b], w) => {
       if (A.prizes[w]) return; for (let d = a; d <= b; d++) if (!A.done[d]) return;
-      A.prizes[w] = 1; coins += ADV_PRIZES[w].coins; ADV_PRIZES[w].give(); prizeNote = `${w === 3 ? 'Christmas week' : 'Week ' + (w + 1)} complete! ${ADV_PRIZES[w].note}`;
+      A.prizes[w] = 1; coins += ADV_PRIZES[w].coins; ADV_PRIZES[w].give(); giveSticker(stickerFor('xmas', w).id); prizeSt = stickerFor('xmas', w); prizeNote = `${w === 3 ? 'Christmas week' : 'Week ' + (w + 1)} complete! New sticker: ${prizeSt.name}. ${ADV_PRIZES[w].note}`;
     });
     save(); setCoins(S.coins + coins, coins > 0);
     const xpRes = Prog.onLevelWon({ tier: 'advent', stars: s, first, perfect: extra <= 0 && !Object.keys(used).length });
@@ -2454,7 +2546,7 @@ const Events = (() => {
     const nextDay = todo[0] || 0;
     showCard(`<div class="stars${perfect ? ' perfect' : ''}" aria-label="${s} of 3 stars">${starsHtml}</div>
       <h3>Day ${day} done!</h3><p>${moves} moves. The best possible is ${W.opt}.</p>
-      ${prizeNote ? `<div class="unlock"><i style="background:linear-gradient(120deg,#c8323c,#23B06A)"></i><div>Weekly prize<b>${prizeNote}</b></div></div>` : ''}
+      ${prizeNote ? `<div class="unlock">${prizeSt ? stickerSvg(prizeSt) : '<i style="background:linear-gradient(120deg,#c8323c,#23B06A)"></i>'}<div>Weekly prize<b>${prizeNote}</b></div></div>` : ''}
       ${coins ? `<div class="reward"><i class="coin"></i>+${coins}</div>` : ''}
       ${Prog.xpHtml(xpRes)}
       ${nextDay ? `<button class="btn" id="nextDayBtn">Next: Dec ${nextDay}</button>` : ''}
@@ -2473,7 +2565,7 @@ const Events = (() => {
     WEEKS_JAN.forEach(([a, b], w) => {
       if (J.prizes[w]) return; const pz = JAN_PRIZES[w];
       if (pz.all) { if (Object.keys(J.claimed).length < 31) return; } else { for (let k = a; k <= b; k++) if (!J.claimed[k]) return; }
-      J.prizes[w] = 1; coins += pz.coins; if (pz.xp) Prog.addXp(pz.xp); note = pz.all ? 'Perfect January!' : `Week ${w + 1} complete! ${pz.text}`;
+      J.prizes[w] = 1; coins += pz.coins; if (pz.xp) Prog.addXp(pz.xp); const st = stickerFor('sanse', w); giveSticker(st.id); note = (pz.all ? 'Perfect January! ' : `Week ${w + 1} complete! `) + `New sticker: ${st.name} (in your Sticker book)`;
     });
     save(); setCoins(S.coins + coins, true); sfx('coin'); Prog.checkAch();
     Prog.notify(GIFTI, `Day ${d} claimed: +${coins} coins`, note || (streak() > 1 ? `${streak()}-day streak. Come back tomorrow!` : 'Come back tomorrow for the next one!'));
@@ -2485,15 +2577,16 @@ const Events = (() => {
     const J = jan(), t = today();
     $('evTitle').textContent = 'Daily Bonus'; $('evSnow').hidden = true;
     const claimed = Object.keys(J.claimed).length;
-    $('evList').innerHTML = `<div class="evhero jan"><b>${claimed} of 31 claimed</b><span>Open ColorShred every day in January and tap today's gift. Claim every day of a week to win its prize.</span></div>`
+    $('evList').innerHTML = `<div class="evhero jan"><b>${claimed} of 31 claimed</b><span>Open ColorShred every day in January and tap today's gift. Claim every day of a week to win its prize and a sticker.</span></div>` + bookButton()
       + grid(WEEKS_JAN, d => {
         if (J.claimed[d]) return `<div class="dtile done"><span>${d}</span><small>✓</small></div>`;
         if (d === t) return `<button class="dtile gift today" data-claim="1"><span>${d}</span><small>CLAIM</small></button>`;
         return `<div class="dtile gift ${d < t ? 'missed' : 'future'}"><span>${d}</span></div>`;
       }, w => { const [a, b] = WEEKS_JAN[w], won = !!J.prizes[w], got = Object.keys(J.claimed).filter(d => d >= a && d <= b).length;
-        return `<div class="wprize${won ? ' won' : ''}">${GIFTI}${won ? 'Won!' : `${got}/${b - a + 1}`}</div>`; })
+        return `<div class="wprize${won ? ' won' : ''}">${won ? stickerSvg(stickerFor('sanse', w)) : GIFTI}${won ? 'Won!' : `${got}/${b - a + 1}`}</div>`; })
       + `<div class="prizelist">${WEEKS_JAN.map(([a, b], w) => `<div class="row${J.prizes[w] ? ' done' : ''}"><div class="ic">${J.prizes[w] ? CHECKI : GIFTI}</div><div class="mid"><b>${w === 4 ? 'The whole month' : `Week ${w + 1} (Jan ${a}–${b})`}</b><span>${JAN_PRIZES[w].text}</span></div></div>`).join('')}</div>`;
     const c = $('evList').querySelector('[data-claim]'); if (c) c.onclick = claimToday;
+    $('evList').querySelector('[data-book]').onclick = () => renderBook(renderLogin);
     document.querySelectorAll('#events .coinNum').forEach(e => { e.textContent = S.coins; });
     show('events');
   }
@@ -2713,6 +2806,7 @@ $('tutSkip').onclick = () => Tut.finish(true);
 $('wLevel').onclick = () => Prog.renderTrophies();
 $('settingsBtn').onclick = showSettings;
 document.querySelectorAll('.backHome').forEach(b => b.onclick = renderWelcome);
+$('bookBack').onclick = () => (bookBack || renderWelcome)();
 $('backBtn').onclick = goBack;
 $('undoBtn').onclick = undo;
 $('restartBtn').onclick = restart;
