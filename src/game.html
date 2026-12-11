@@ -641,7 +641,7 @@ const SYMBOLS = [
   '<path d="M12 21.5S2.5 15.6 2.5 9A5.2 5.2 0 0 1 12 6a5.2 5.2 0 0 1 9.5 3c0 6.6-9.5 12.5-9.5 12.5z"/>', // pink: heart
 ];
 const symSvg = (c, cls, style) => `<svg class="${cls || 'sym'}" viewBox="0 0 24 24"${style ? ` style="${style}"` : ''}>${SYMBOLS[c]}</svg>`;
-const TIERS = ['easy', 'medium', 'hard', 'superhard', 'expert', 'maze', 'frozen', 'arrows', 'blitz', 'keys', 'gatelock', 'workshop', 'swivel', 'steel'];
+const TIERS = ['easy', 'medium', 'hard', 'superhard', 'expert', 'maze', 'frozen', 'arrows', 'blitz', 'keys', 'gatelock', 'workshop', 'swivel', 'steel', 'easy3', 'medium3'];
 const TIER = {
   easy: { name: 'Easy', color: '#39A0F0', blurb: 'Learn the shredders', reward: 10 },
   medium: { name: 'Medium', color: '#9BD43A', blurb: 'Plan a couple of moves ahead', reward: 20 },
@@ -663,6 +663,8 @@ const TIER = {
   gatelock: { name: 'Locked Gates', color: '#E9509F', blurb: 'Some gates open only after their key is shredded', reward: 70 },
   workshop: { name: 'Workshop', color: '#1FB5B0', blurb: 'Keys, locked gates, ice and arrows together', reward: 90 },
   swivel: { name: 'Swivel', color: '#39A0F0', blurb: 'Easy · tap a ⟳ block to turn it', reward: 20 },
+  easy3: { name: 'More Easy', color: '#5FC8F5', blurb: 'Easy · relaxing boards with the classic blocks', reward: 15 },
+  medium3: { name: 'More Medium', color: '#B5E05A', blurb: 'Medium · classic blocks, plan a couple of moves ahead', reward: 25 },
   steel: { name: 'Heavy Metal', color: '#8D95A3', blurb: 'Medium · metal blocks drop when you move what holds them up', reward: 35 },
   advent: { name: 'Winter Shred', color: '#F2545B', reward: 0 },
   tutorial: { name: 'Tutorial', color: '#39A0F0', reward: 0 },
@@ -703,7 +705,7 @@ const idx = {}; LEVELS.forEach((l, i) => { idx[l.id] = i; });
 const cleared = i => !!S.stars[LEVELS[i].id];
 // The play path: tiers in this order. Easy Extra and Medium Extra come right after Easy and Medium.
 // (Levels keep their place in LEVELS, so board colors and saved progress don't move.)
-const PATH_TIERS = ['easy', 'easy2', 'medium', 'medium2', 'hard', 'superhard', 'expert', 'maze', 'frozen', 'arrows', 'blitz', 'keys', 'gatelock', 'workshop', 'swivel', 'steel'];
+const PATH_TIERS = ['easy', 'easy2', 'medium', 'medium2', 'hard', 'superhard', 'expert', 'maze', 'frozen', 'arrows', 'blitz', 'keys', 'gatelock', 'workshop', 'swivel', 'steel', 'easy3', 'medium3'];
 const PATH = PATH_TIERS.flatMap(t => LEVELS.map((l, i) => l.tier === t ? i : -1).filter(i => i >= 0));
 const pathPos = {}; PATH.forEach((i, k) => { pathPos[i] = k; });
 const isExtra = i => !!TIER[LEVELS[i].tier].extra;
@@ -1719,7 +1721,7 @@ function starSounds(s) {
   winTimers.push(setTimeout(() => winSound('chime', s), landAt(s) + 380));
 }
 // Stars: how many moves over the best possible still earn 3 and 2 stars, per tier. Easy is gentle for new players.
-const STAR_RULE = { easy: [2, 5], easy2: [2, 5], medium: [0, 2], medium2: [0, 2], daily: [1, 4], swivel: [2, 5], steel: [1, 3] };
+const STAR_RULE = { easy: [2, 5], easy2: [2, 5], medium: [0, 2], medium2: [0, 2], daily: [1, 4], swivel: [2, 5], steel: [1, 3], easy3: [2, 5], medium3: [0, 2] };
 const starsFor = (tier, extra) => { const [a3, a2] = STAR_RULE[tier] || [0, 1]; return extra <= a3 ? 3 : extra <= a2 ? 2 : 1; };
 const movesFor3 = () => W.opt + (STAR_RULE[W.tier] || [0])[0];
 function win() {
@@ -2051,7 +2053,7 @@ const STARI = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.9
 const CHECKI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const UPI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>';
 const Prog = (() => {
-  const XP_TIER = { easy: 20, easy2: 20, medium: 30, medium2: 30, hard: 45, superhard: 60, expert: 60, maze: 60, frozen: 60, arrows: 65, blitz: 70, keys: 70, gatelock: 70, workshop: 80, advent: 60, swivel: 30, steel: 45 };
+  const XP_TIER = { easy: 20, easy2: 20, medium: 30, medium2: 30, hard: 45, superhard: 60, expert: 60, maze: 60, frozen: 60, arrows: 65, blitz: 70, keys: 70, gatelock: 70, workshop: 80, advent: 60, swivel: 30, steel: 45, easy3: 25, medium3: 35 };
   const need = n => Math.round(100 * Math.pow(n, 1.35));            // XP to go from level n to n+1
   const levelOf = xp => { let n = 1, rest = xp; while (rest >= need(n)) { rest -= need(n); n++; } return { level: n, into: rest, need: need(n) }; };
   const P = () => S.prog;
