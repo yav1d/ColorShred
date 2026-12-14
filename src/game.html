@@ -2164,7 +2164,7 @@ const Prog = (() => {
     { id: 'all_powers', name: 'Toolbox', desc: 'Use every power-up at least once', reward: 80, prog: () => [Object.keys(P().pu).length, 4] },
     { id: 'level_10', name: 'Rising Star', desc: 'Reach player level 10', reward: 150, prog: () => [levelOf(P().xp).level, 10] },
     { id: 'keys_first', name: 'Locksmith', desc: 'Beat a level with keys and padlocks', reward: 60, prog: () => [PATH.filter(i => ['keys', 'gatelock', 'workshop'].includes(LEVELS[i].tier) && cleared(i)).length, 1] },
-    { id: 'winter_champ', name: 'Winter Champion', desc: 'Finish every Winter Shred day through Christmas', reward: 500, prog: () => [Object.keys((S.advent && S.advent.done) || {}).length, 25] },
+    { id: 'winter_champ', name: 'Winter Champion', desc: 'Finish every Winter Shred day, Dec 1 to 27', reward: 500, prog: () => [Object.keys((S.advent && S.advent.done) || {}).length, Events.advLast()] },
     { id: 'perfect_month', name: 'Perfect January', desc: 'Claim all 31 January daily bonuses', reward: 500, prog: () => [Object.keys((S.login && S.login.claimed) || {}).length, 31] },
   ];
   function checkAch(silent) {
@@ -2379,7 +2379,7 @@ function fxBurst(box, gx, gy, gw, gh, side, color, count, u, style) {
 
 
 // =====================================================================================================
-// Events: "Winter Shred" (a puzzle a day Dec 1-25, a prize for each finished week) and the January
+// Events: "Winter Shred" (a puzzle a day Dec 1-27, a prize for each finished week) and the January
 // daily bonus calendar (claim a gift every day, a prize for each full week, a trophy for all 31).
 // =====================================================================================================
 const NOW = () => window.__fakeNow ? new Date(window.__fakeNow) : new Date();
@@ -2430,12 +2430,18 @@ function renderBook(back) {
   document.querySelectorAll('#stickers .coinNum').forEach(e => { e.textContent = S.coins; });
   show('stickers');
 }
-const bookButton = () => { const n = Object.keys(S.stickers || {}).length, last = STICKERS.filter(s => (S.stickers || {})[s.id]).pop();
-  return `<button class="bookbtn" data-book="1">${stickerSvg(last || STICKERS[0], last ? '' : 'locked')}<div><b>Sticker book</b><span>${n} of ${STICKERS.length} stickers${(S.newStickers || []).length ? ' · new!' : ''}</span></div><span class="chev2">›</span></button>`; };
+// set: only that month's stickers ('xmas' on the December calendar, 'sanse' in January); none = the whole book
+const bookButton = (set) => { const list = STICKERS.filter(s => !set || s.set === set), mine = list.filter(s => (S.stickers || {})[s.id]), last = mine[mine.length - 1];
+  const label = set === 'xmas' ? 'Christmas stickers' : set === 'sanse' ? 'Fiestas stickers' : 'stickers', fresh = (S.newStickers || []).some(id => list.some(s => s.id === id));
+  return `<button class="bookbtn" data-book="1">${stickerSvg(last || list[0], last ? '' : 'locked')}<div><b>Sticker book</b><span>${mine.length} of ${list.length} ${label}${fresh ? ' · new!' : ''}</span></div><span class="chev2">›</span></button>`; };
 
 const Events = (() => {
   const ADVENT = window.CS_ADVENT || [];
-  const WEEKS_ADV = [[1, 7], [8, 14], [15, 21], [22, 25]];
+  // Winter Shred runs Dec 1 to the Sunday after Christmas (Dec 27 in 2026); each week ends on a Sunday
+  const advLast = () => { const y = NOW().getFullYear(); let d = 25; while (new Date(y, 11, d).getDay() !== 0) d++; return Math.min(d, ADVENT.length || 25); };
+  const advWeeks = () => { const y = NOW().getFullYear(), last = advLast(), w = []; let a = 1;
+    for (let d = 1; d <= last; d++) if (new Date(y, 11, d).getDay() === 0 || d === last) { w.push([a, d]); a = d + 1; }
+    return w; };
   const ADV_PRIZES = [
     { text: 'Christmas tree sticker + Snowflakes effect + 150 coins', coins: 150, give: () => { S.prog.owned.snow = 1; }, note: 'New shred effect: Snowflakes (Colors → Style)' },
     { text: 'Present sticker + Candy cane blocks + 200 coins', coins: 200, give: () => { S.prog.owned.candy = 1; }, note: 'New block style: Candy cane (Colors → Style)' },
@@ -2473,9 +2479,9 @@ const Events = (() => {
     if (!ev) { b.hidden = true; return; }
     b.hidden = false; b.classList.toggle('jan', ev === 'login');
     if (ev === 'advent') {
-      const A = adv(), open = Math.min(25, today()), done = Object.keys(A.done).length, todayOpen = today() <= 25 && !A.done[today()];
+      const L = advLast(), A = adv(), open = Math.min(L, today()), done = Object.keys(A.done).length, todayOpen = today() <= L && !A.done[today()];
       $('eventName').textContent = 'Winter Shred'; $('eventIcon').innerHTML = GIFTI;
-      $('eventSub').textContent = today() <= 25 ? (todayOpen ? `Day ${today()} is open · ${done}/25 done` : `Day ${today()} done ✓ · ${done}/25`) : `${done}/25 done · catch up until Dec 31`;
+      $('eventSub').textContent = today() <= L ? (todayOpen ? `Day ${today()} is open · ${done}/${L} done` : `Day ${today()} done ✓ · ${done}/${L}`) : `${done}/${L} done · catch up until Dec 31`;
       b.classList.toggle('glow', todayOpen || done < open);
     } else {
       const J = jan(), claimedToday = !!J.claimed[today()];
@@ -2487,10 +2493,11 @@ const Events = (() => {
   function open() { which() === 'advent' ? renderAdvent() : which() === 'login' ? renderLogin() : renderWelcome(); }
 
   // ----- shared calendar grid: one row per week, the week's prize at the end of the row
-  function grid(weeks, tile, prize, month) {
+  function grid(weeks, tile, prize, lead = 0) {
     let html = `<div class="dayhead">${['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'].map(d => `<span>${d}</span>`).join('')}<span>PRIZE</span></div>`;
     weeks.forEach(([a, b], w) => {
-      const cells = []; for (let d = a; d <= b; d++) cells.push(tile(d));
+      const cells = []; if (w === 0) for (let k = 0; k < lead; k++) cells.push('<div class="dtile blank"></div>');
+      for (let d = a; d <= b; d++) cells.push(tile(d));
       while (cells.length < 7) cells.push('<div class="dtile blank"></div>');
       html += `<div class="week">${cells.join('')}${prize(w)}</div>`;
     });
@@ -2504,15 +2511,15 @@ const Events = (() => {
     const A = adv(), t = NOW().getMonth() === 11 ? today() : 0;
     $('evTitle').textContent = 'Winter Shred'; snow($('evSnow'), 30); $('evSnow').hidden = false;
     const done = Object.keys(A.done).length;
-    $('evList').innerHTML = `<div class="evhero"><b>${done} of 25 days</b><span>A new winter puzzle every day until Christmas. Finish all the days in a week to win its prize and a sticker.</span></div>` + bookButton()
-      + grid(WEEKS_ADV, d => {
+    $('evList').innerHTML = `<div class="evhero"><b>${done} of ${advLast()} days</b><span>A new winter puzzle every day through Sunday, Dec ${advLast()}. Finish all the days in a week to win its prize and a sticker.</span></div>` + bookButton('xmas')
+      + grid(advWeeks(), d => {
         const st = A.done[d], isOpen = d <= t;
         if (st) return `<button class="dtile done" data-d="${d}"><span>${d}</span><small>${'★'.repeat(st)}</small></button>`;
         if (!isOpen) return `<div class="dtile gift future"><span>${d}</span></div>`;
         return `<button class="dtile gift${d === t ? ' today' : ''}" data-d="${d}"><span>${d}</span></button>`;
-      }, w => { const [a, b] = WEEKS_ADV[w], n = b - a + 1, got = Object.keys(A.done).filter(d => d >= a && d <= b).length, won = !!A.prizes[w];
-        return `<div class="wprize${won ? ' won' : ''}" title="${ADV_PRIZES[w].text}">${won ? stickerSvg(stickerFor('xmas', w)) : GIFTI}${won ? 'Won!' : `${got}/${n}`}</div>`; })
-      + `<div class="prizelist">${WEEKS_ADV.map(([a, b], w) => `<div class="row${A.prizes[w] ? ' done' : ''}"><div class="ic">${A.prizes[w] ? CHECKI : GIFTI}</div><div class="mid"><b>${w === 3 ? 'Christmas week' : 'Week ' + (w + 1)} (Dec ${a}–${b})</b><span>${ADV_PRIZES[w].text}</span></div></div>`).join('')}</div>`;
+      }, w => { const [a, b] = advWeeks()[w], n = b - a + 1, got = Object.keys(A.done).filter(d => d >= a && d <= b).length, won = !!A.prizes[w];
+        return `<div class="wprize${won ? ' won' : ''}" title="${ADV_PRIZES[w].text}">${won ? stickerSvg(stickerFor('xmas', w)) : GIFTI}${won ? 'Won!' : `${got}/${n}`}</div>`; }, firstDow(11))
+      + `<div class="prizelist">${advWeeks().map(([a, b], w) => `<div class="row${A.prizes[w] ? ' done' : ''}"><div class="ic">${A.prizes[w] ? CHECKI : GIFTI}</div><div class="mid"><b>${w === 3 ? 'Christmas week' : 'Week ' + (w + 1)} (Dec ${a}–${b})</b><span>${ADV_PRIZES[w].text}</span></div></div>`).join('')}</div>`;
     $('evList').querySelectorAll('button.dtile').forEach(b => b.onclick = () => startAdvent(+b.dataset.d));
     $('evList').querySelector('[data-book]').onclick = () => renderBook(renderAdvent);
     document.querySelectorAll('#events .coinNum').forEach(e => { e.textContent = S.coins; });
@@ -2534,7 +2541,7 @@ const Events = (() => {
     const A = adv(), extra = moves - W.opt, s = starsFor('daily', extra), first = !A.done[day];
     A.done[day] = Math.max(A.done[day] || 0, s);
     let coins = first ? 60 + s * 10 : 0, prizeNote = '', prizeSt = null;
-    WEEKS_ADV.forEach(([a, b], w) => {
+    advWeeks().forEach(([a, b], w) => {
       if (A.prizes[w]) return; for (let d = a; d <= b; d++) if (!A.done[d]) return;
       A.prizes[w] = 1; coins += ADV_PRIZES[w].coins; ADV_PRIZES[w].give(); giveSticker(stickerFor('xmas', w).id); prizeSt = stickerFor('xmas', w); prizeNote = `${w === 3 ? 'Christmas week' : 'Week ' + (w + 1)} complete! New sticker: ${prizeSt.name}. ${ADV_PRIZES[w].note}`;
     });
@@ -2542,7 +2549,7 @@ const Events = (() => {
     const xpRes = Prog.onLevelWon({ tier: 'advent', stars: s, first, perfect: extra <= 0 && !Object.keys(used).length });
     const { starsHtml, perfect } = starBlock(s);
     // the next open day still to play: later days first, then any earlier one that was skipped
-    const open = NOW().getMonth() === 11 ? Math.min(25, today()) : 0, todo = [];
+    const open = NOW().getMonth() === 11 ? Math.min(advLast(), today()) : 0, todo = [];
     for (let d = day + 1; d <= open; d++) if (!A.done[d]) todo.push(d);
     for (let d = 1; d < day; d++) if (!A.done[d]) todo.push(d);
     const nextDay = todo[0] || 0;
@@ -2579,7 +2586,7 @@ const Events = (() => {
     const J = jan(), t = today();
     $('evTitle').textContent = 'Daily Bonus'; $('evSnow').hidden = true;
     const claimed = Object.keys(J.claimed).length;
-    $('evList').innerHTML = `<div class="evhero jan"><b>${claimed} of 31 claimed</b><span>Open ColorShred every day in January and tap today's gift. Claim every day of a week to win its prize and a sticker.</span></div>` + bookButton()
+    $('evList').innerHTML = `<div class="evhero jan"><b>${claimed} of 31 claimed</b><span>Open ColorShred every day in January and tap today's gift. Claim every day of a week to win its prize and a sticker.</span></div>` + bookButton('sanse')
       + grid(WEEKS_JAN, d => {
         if (J.claimed[d]) return `<div class="dtile done"><span>${d}</span><small>✓</small></div>`;
         if (d === t) return `<button class="dtile gift today" data-claim="1"><span>${d}</span><small>CLAIM</small></button>`;
@@ -2592,7 +2599,7 @@ const Events = (() => {
     document.querySelectorAll('#events .coinNum').forEach(e => { e.textContent = S.coins; });
     show('events');
   }
-  return { renderButton, open, renderAdvent, renderLogin, startAdvent, adventWin, claimToday, day: 0, which };
+  return { advLast, renderButton, open, renderAdvent, renderLogin, startAdvent, adventWin, claimToday, day: 0, which };
 })();
 
 // =====================================================================================================
