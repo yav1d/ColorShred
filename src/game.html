@@ -342,7 +342,7 @@ textarea { width: 100%; box-sizing: border-box; min-height: 90px; border-radius:
 .ropt:not(:disabled):active { transform: scale(.96); }
 .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .row2 .btn { margin-top: 10px; }
-.toast { position: absolute; left: 50%; bottom: 150px; transform: translateX(-50%); background: #000d; padding: 10px 16px; border-radius: 12px;
+.toast { position: absolute; left: 50%; top: 0; transform: translate(-50%, -50%); background: #000d; padding: 10px 16px; border-radius: 12px;
   font-size: 14px; z-index: 15; max-width: 88%; text-align: center; transition: opacity .3s; pointer-events: none; }
 /* ---------- progression: player level, XP, trophies, quests, styles ---------- */
 .wlevel { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 12px); left: max(16px, env(safe-area-inset-left, 0px)); z-index: 2;
@@ -2704,12 +2704,14 @@ function showHint(i, a, msg) {
     g.style.transform = `translate(${(a % W.w) * cs}px, ${Math.floor(a / W.w) * cs}px)`;
     ctx.field.appendChild(g); hintEls.push(g);
   }
-  toast(msg);
+  // no text box: the glow and the outlined spot show the move without covering the board
 }
 let toastT = null;
 function toast(msg) {
   let t = document.querySelector('.toast');
   if (!t) { t = document.createElement('div'); t.className = 'toast'; $('play').appendChild(t); }
+  const bar = document.querySelector('#play .stats'); // sit over the Moves/Blocks bar, never on the board
+  if (bar) t.style.top = bar.offsetTop + bar.offsetHeight / 2 + 'px';
   t.textContent = msg; t.style.opacity = 1;
   clearTimeout(toastT); toastT = setTimeout(() => { t.style.opacity = 0; }, 2600);
 }
