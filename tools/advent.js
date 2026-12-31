@@ -1,11 +1,11 @@
-// Builds the 25 "Winter Shred" advent puzzles: difficulty ramps from gentle (Dec 1) to tough (Dec 25).
+// Builds the 27 "Winter Shred" puzzles (Dec 1-27, so the last week ends on Sunday): difficulty ramps from gentle to tough.
 // Deterministic (fixed seeds), each verified by the solver with its best move count.
-// Usage: node tools/advent.js <year> <out.json>
+// Usage: node tools/advent.js <year> <out.json>   (days already in out.json are kept as they are)
 const CS = require('../src/engine.js'); const G = require('../src/gen.js'); const fs = require('fs');
 const [,, YEAR, OUT] = process.argv;
-const out = [];
-for (let day = 1; day <= 25; day++) {
-  const d = 0.12 + (day - 1) * 0.027;                    // 0.12 .. 0.77
+const out = fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, 'utf8')) : [];
+for (let day = out.length + 1; day <= 27; day++) {
+  const d = 0.12 + (day - 1) * 0.027;                    // 0.12 .. 0.82
   let lvl = null, relocs = 0;
   for (let k = 0; k < 40 && !lvl; k++) {
     G.setSeed((+YEAR * 1000 + day * 37 + k * 7919) | 0);

@@ -342,7 +342,7 @@ textarea { width: 100%; box-sizing: border-box; min-height: 90px; border-radius:
 .ropt:not(:disabled):active { transform: scale(.96); }
 .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .row2 .btn { margin-top: 10px; }
-.toast { position: absolute; left: 50%; bottom: 150px; transform: translateX(-50%); background: #000d; padding: 10px 16px; border-radius: 12px;
+.toast { position: absolute; left: 50%; top: 0; transform: translate(-50%, -50%); background: #000d; padding: 10px 16px; border-radius: 12px;
   font-size: 14px; z-index: 15; max-width: 88%; text-align: center; transition: opacity .3s; pointer-events: none; }
 /* ---------- progression: player level, XP, trophies, quests, styles ---------- */
 .wlevel { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 12px); left: max(16px, env(safe-area-inset-left, 0px)); z-index: 2;
@@ -2164,7 +2164,7 @@ const Prog = (() => {
     { id: 'all_powers', name: 'Toolbox', desc: 'Use every power-up at least once', reward: 80, prog: () => [Object.keys(P().pu).length, 4] },
     { id: 'level_10', name: 'Rising Star', desc: 'Reach player level 10', reward: 150, prog: () => [levelOf(P().xp).level, 10] },
     { id: 'keys_first', name: 'Locksmith', desc: 'Beat a level with keys and padlocks', reward: 60, prog: () => [PATH.filter(i => ['keys', 'gatelock', 'workshop'].includes(LEVELS[i].tier) && cleared(i)).length, 1] },
-    { id: 'winter_champ', name: 'Winter Champion', desc: 'Finish every Winter Shred day through Christmas', reward: 500, prog: () => [Object.keys((S.advent && S.advent.done) || {}).length, 25] },
+    { id: 'winter_champ', name: 'Winter Champion', desc: 'Finish every Winter Shred day, Dec 1 to 27', reward: 500, prog: () => [Object.keys((S.advent && S.advent.done) || {}).length, Events.advLast()] },
     { id: 'perfect_month', name: 'Perfect January', desc: 'Claim all 31 January daily bonuses', reward: 500, prog: () => [Object.keys((S.login && S.login.claimed) || {}).length, 31] },
   ];
   function checkAch(silent) {
@@ -2379,7 +2379,7 @@ function fxBurst(box, gx, gy, gw, gh, side, color, count, u, style) {
 
 
 // =====================================================================================================
-// Events: "Winter Shred" (a puzzle a day Dec 1-25, a prize for each finished week) and the January
+// Events: "Winter Shred" (a puzzle a day Dec 1-27, a prize for each finished week) and the January
 // daily bonus calendar (claim a gift every day, a prize for each full week, a trophy for all 31).
 // =====================================================================================================
 const NOW = () => window.__fakeNow ? new Date(window.__fakeNow) : new Date();
@@ -2397,7 +2397,8 @@ const STICKERS = [
   { id: 's_vejigante', set: 'sanse', w: 1, name: 'Vejigante', art: `<path d="M30 38 12 6l30 22zM42 30 36 0l16 26zM58 28 66 0l2 30zM70 36 92 10 78 44z" fill="#FFC93C"/><path d="M42 30 36 0l16 26z" fill="#23B06A"/><path d="M58 28 66 0l2 30z" fill="#39A0F0"/><path d="M70 36 92 10 78 44z" fill="#9A5BE8"/><path d="M50 28q30 0 32 30 0 30-32 36-32-6-32-36 2-30 32-30z" fill="#E23B4A"/><circle cx="30" cy="44" r="3.4" fill="#FFC93C"/><circle cx="70" cy="44" r="3.4" fill="#FFC93C"/><circle cx="50" cy="38" r="3.4" fill="#FFC93C"/><circle cx="26" cy="68" r="3" fill="#FFC93C"/><circle cx="74" cy="68" r="3" fill="#FFC93C"/><ellipse cx="38" cy="54" rx="8" ry="6" fill="#1B1B1B"/><ellipse cx="62" cy="54" rx="8" ry="6" fill="#1B1B1B"/><circle cx="40" cy="52" r="2" fill="#fff"/><circle cx="64" cy="52" r="2" fill="#fff"/><path d="M32 70q18 12 36 0-18 20-36 0z" fill="#1B1B1B"/><path d="M37 72l4 6 4-5 4 6 4-6 4 5 4-6" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/>` },
   { id: 's_cabezudo', set: 'sanse', w: 2, name: 'Cabezudo', art: `<path d="M36 74h28l8 24H28z" fill="#39A0F0"/><path d="M40 74h20l-10 12z" fill="#fff"/><circle cx="50" cy="46" r="30" fill="#E8B48A"/><ellipse cx="50" cy="20" rx="38" ry="7" fill="#E9C46A"/><path d="M30 20q20-22 40 0z" fill="#E9C46A"/><path d="M30 18h40v4H30z" fill="#E23B4A"/><circle cx="39" cy="42" r="7" fill="#fff"/><circle cx="61" cy="42" r="7" fill="#fff"/><circle cx="40" cy="43" r="3.4" fill="#1B1B1B"/><circle cx="60" cy="43" r="3.4" fill="#1B1B1B"/><circle cx="31" cy="56" r="5" fill="#F28C8C" opacity=".7"/><circle cx="69" cy="56" r="5" fill="#F28C8C" opacity=".7"/><path d="M38 56q12-6 24 0-12 4-24 0z" fill="#5B3A1A"/><path d="M38 62q12 12 24 0" stroke="#7A2E2E" stroke-width="3.4" fill="none" stroke-linecap="round"/>` },
   { id: 's_piragua', set: 'sanse', w: 3, name: 'Piragua', art: `<path d="M28 46l22 50 22-50z" fill="#CFE6FF"/><path d="M33 56l34 0M37 66h26M42 77h16" stroke="#8DB8E8" stroke-width="2.6"/><path d="M22 48q0-34 28-36 28 2 28 36z" fill="#F2545B"/><path d="M50 12q28 2 28 36H50z" fill="#39A0F0"/><path d="M20 46h60" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="36" cy="28" r="2.4" fill="#fff"/><circle cx="62" cy="24" r="2.4" fill="#fff"/><circle cx="46" cy="36" r="2" fill="#fff"/><circle cx="68" cy="38" r="2" fill="#fff"/><rect x="60" y="2" width="5" height="26" rx="2" fill="#FFC93C" transform="rotate(20 62 15)"/>` },
-  { id: 's_bandera', set: 'sanse', w: 4, rare: 1, name: 'Bandera de Puerto Rico', art: `<rect x="8" y="22" width="84" height="56" rx="3" fill="#fff"/><rect x="8" y="22" width="84" height="11.2" rx="3" fill="#ED0000"/><rect x="8" y="44.4" width="84" height="11.2" fill="#ED0000"/><rect x="8" y="66.8" width="84" height="11.2" rx="3" fill="#ED0000"/><path d="M8 22l44 28-44 28z" fill="#0050F0"/><path d="m22 41 2.4 5.6 6 .4-4.6 3.9 1.5 5.9L22 53.4l-5.3 3.4 1.5-5.9-4.6-3.9 6-.4z" fill="#fff"/>` },
+  { id: 's_coqui', set: 'sanse', w: 4, name: 'Coquí', art: `<path d="M50 96C16 92 4 64 10 40 34 44 52 62 50 96z" fill="#23B06A"/><path d="M50 96C84 92 96 64 90 40 66 44 48 62 50 96z" fill="#2FC77A"/><path d="M50 94V58" stroke="#1A8A52" stroke-width="2.4" fill="none"/><ellipse cx="50" cy="66" rx="20" ry="15" fill="#B87A3D"/><path d="M30 72q-14 4-18 14M70 72q14 4 18 14" stroke="#B87A3D" stroke-width="7" stroke-linecap="round" fill="none"/><circle cx="12" cy="86" r="4.5" fill="#D9A066"/><circle cx="88" cy="86" r="4.5" fill="#D9A066"/><ellipse cx="50" cy="44" rx="24" ry="18" fill="#C98B4B"/><circle cx="35" cy="30" r="10" fill="#C98B4B"/><circle cx="65" cy="30" r="10" fill="#C98B4B"/><circle cx="35" cy="30" r="7" fill="#fff"/><circle cx="65" cy="30" r="7" fill="#fff"/><circle cx="36" cy="31" r="4" fill="#2a1a0e"/><circle cx="66" cy="31" r="4" fill="#2a1a0e"/><circle cx="37.5" cy="29.5" r="1.4" fill="#fff"/><circle cx="67.5" cy="29.5" r="1.4" fill="#fff"/><path d="M40 50q10 7 20 0" stroke="#5a3415" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="34" cy="46" r="3.4" fill="#F28B9B" opacity=".7"/><circle cx="66" cy="46" r="3.4" fill="#F28B9B" opacity=".7"/><text x="50" y="18" text-anchor="middle" font-family="Lilita One, Arial Rounded MT Bold, sans-serif" font-size="11" fill="#fff" stroke="#1A8A52" stroke-width="2.6" paint-order="stroke">¡co-quí!</text>` },
+  { id: 's_bandera', set: 'sanse', w: 5, rare: 1, name: 'Bandera de Puerto Rico', art: `<rect x="8" y="22" width="84" height="56" rx="3" fill="#fff"/><rect x="8" y="22" width="84" height="11.2" rx="3" fill="#ED0000"/><rect x="8" y="44.4" width="84" height="11.2" fill="#ED0000"/><rect x="8" y="66.8" width="84" height="11.2" rx="3" fill="#ED0000"/><path d="M8 22l44 28-44 28z" fill="#0050F0"/><path d="m22 41 2.4 5.6 6 .4-4.6 3.9 1.5 5.9L22 53.4l-5.3 3.4 1.5-5.9-4.6-3.9 6-.4z" fill="#fff"/>` },
 ];
 let stkN = 0;
 // a sticker: the art, a gloss across the top and shade at the bottom (only on the art), and an ink outline;
@@ -2414,7 +2415,7 @@ const STK = id => STICKERS.find(s => s.id === id);
 const stickerFor = (set, w) => STICKERS.find(s => s.set === set && s.w === w);
 const BOOK = [
   { set: 'xmas', title: 'Winter Shred', sub: 'Christmas · win a sticker for every finished week of the December calendar', color: '#E23B4A', week: w => w === 3 ? 'Christmas week' : `Week ${w + 1}` },
-  { set: 'sanse', title: 'Fiestas de la Calle', sub: 'San Sebastián · win a sticker for every finished week of the January daily bonus', color: '#0050F0', week: w => w === 4 ? 'All 31 days' : `Week ${w + 1}` },
+  { set: 'sanse', title: 'Fiestas de la Calle', sub: 'San Sebastián · win a sticker for every finished week of the January daily bonus', color: '#0050F0', week: w => w === 5 ? 'All 31 days' : `Week ${w + 1}` },
 ];
 function giveSticker(id) { if (!S.stickers) S.stickers = {}; if (S.stickers[id]) return false; S.stickers[id] = Date.now(); S.newStickers = (S.newStickers || []).concat(id); return true; }
 let bookBack = null;
@@ -2430,24 +2431,37 @@ function renderBook(back) {
   document.querySelectorAll('#stickers .coinNum').forEach(e => { e.textContent = S.coins; });
   show('stickers');
 }
-const bookButton = () => { const n = Object.keys(S.stickers || {}).length, last = STICKERS.filter(s => (S.stickers || {})[s.id]).pop();
-  return `<button class="bookbtn" data-book="1">${stickerSvg(last || STICKERS[0], last ? '' : 'locked')}<div><b>Sticker book</b><span>${n} of ${STICKERS.length} stickers${(S.newStickers || []).length ? ' · new!' : ''}</span></div><span class="chev2">›</span></button>`; };
+// set: only that month's stickers ('xmas' on the December calendar, 'sanse' in January); none = the whole book
+const bookButton = (set) => { const list = STICKERS.filter(s => !set || s.set === set), mine = list.filter(s => (S.stickers || {})[s.id]), last = mine[mine.length - 1];
+  const label = set === 'xmas' ? 'Christmas stickers' : set === 'sanse' ? 'Fiestas stickers' : 'stickers', fresh = (S.newStickers || []).some(id => list.some(s => s.id === id));
+  return `<button class="bookbtn" data-book="1">${stickerSvg(last || list[0], last ? '' : 'locked')}<div><b>Sticker book</b><span>${mine.length} of ${list.length} ${label}${fresh ? ' · new!' : ''}</span></div><span class="chev2">›</span></button>`; };
 
 const Events = (() => {
   const ADVENT = window.CS_ADVENT || [];
-  const WEEKS_ADV = [[1, 7], [8, 14], [15, 21], [22, 25]];
+  // Winter Shred runs Dec 1 to the Sunday after Christmas (Dec 27 in 2026); each week ends on a Sunday
+  const advLast = () => { const y = NOW().getFullYear(); let d = 25; while (new Date(y, 11, d).getDay() !== 0) d++; return Math.min(d, ADVENT.length || 25); };
+  const advWeeks = () => { const y = NOW().getFullYear(), last = advLast(), w = []; let a = 1;
+    for (let d = 1; d <= last; d++) if (new Date(y, 11, d).getDay() === 0 || d === last) { w.push([a, d]); a = d + 1; }
+    return w; };
   const ADV_PRIZES = [
     { text: 'Christmas tree sticker + Snowflakes effect + 150 coins', coins: 150, give: () => { S.prog.owned.snow = 1; }, note: 'New shred effect: Snowflakes (Colors → Style)' },
     { text: 'Present sticker + Candy cane blocks + 200 coins', coins: 200, give: () => { S.prog.owned.candy = 1; }, note: 'New block style: Candy cane (Colors → Style)' },
     { text: 'Reindeer sticker + 300 coins + 300 XP', coins: 300, give: () => Prog.addXp(300), note: '+300 XP' },
     { text: 'Santa sticker (rare) + Winter Champion trophy + 500 coins', coins: 0, give: () => Prog.checkAch(), note: 'Merry Christmas!' },
   ];
-  const WEEKS_JAN = [[1, 7], [8, 14], [15, 21], [22, 28], [29, 31]];
+  // January daily bonus: real weeks (each ends on a Sunday; Jan 1 2027 is a Friday, so week 1 is Jan 1-3),
+  // a sticker per week, and the rare flag for claiming all 31 days (prize slot JAN_ALL)
+  const janWeeks = () => { const y = NOW().getFullYear(), w = []; let a = 1;
+    for (let d = 1; d <= 31; d++) if (new Date(y, 0, d).getDay() === 0 || d === 31) { w.push([a, d]); a = d + 1; }
+    while (w.length > 5) { const last = w.pop(); w[w.length - 1][1] = last[1]; } // a 6-week January folds its last bit into week 5 (the grid row then spills, rare)
+    return w; };
   const JAN_PRIZES = [
     { text: 'Pandero sticker + 100 coins + 100 XP', coins: 100, xp: 100 }, { text: 'Vejigante sticker + 150 coins + 100 XP', coins: 150, xp: 100 },
     { text: 'Cabezudo sticker + 200 coins + 150 XP', coins: 200, xp: 150 }, { text: 'Piragua sticker + 250 coins + 150 XP', coins: 250, xp: 150 },
+    { text: 'Coquí sticker + 300 coins + 200 XP', coins: 300, xp: 200 },
     { text: 'All 31 days: Puerto Rico flag sticker (rare) + Perfect January trophy + 500 coins', coins: 0, xp: 0, all: true },
   ];
+  const JAN_ALL = 5;
   const which = () => { const d = NOW(); return d.getMonth() === 11 ? 'advent' : d.getMonth() === 0 ? 'login' : null; };
   const adv = () => { const y = NOW().getFullYear(); if (!S.advent || S.advent.year !== y) S.advent = { year: y, done: {}, prizes: {} }; return S.advent; };
   const jan = () => { const y = NOW().getFullYear(); if (!S.login || S.login.year !== y) S.login = { year: y, claimed: {}, prizes: {} }; return S.login; };
@@ -2473,9 +2487,9 @@ const Events = (() => {
     if (!ev) { b.hidden = true; return; }
     b.hidden = false; b.classList.toggle('jan', ev === 'login');
     if (ev === 'advent') {
-      const A = adv(), open = Math.min(25, today()), done = Object.keys(A.done).length, todayOpen = today() <= 25 && !A.done[today()];
+      const L = advLast(), A = adv(), open = Math.min(L, today()), done = Object.keys(A.done).length, todayOpen = today() <= L && !A.done[today()];
       $('eventName').textContent = 'Winter Shred'; $('eventIcon').innerHTML = GIFTI;
-      $('eventSub').textContent = today() <= 25 ? (todayOpen ? `Day ${today()} is open · ${done}/25 done` : `Day ${today()} done ✓ · ${done}/25`) : `${done}/25 done · catch up until Dec 31`;
+      $('eventSub').textContent = today() <= L ? (todayOpen ? `Day ${today()} is open · ${done}/${L} done` : `Day ${today()} done ✓ · ${done}/${L}`) : `${done}/${L} done · catch up until Dec 31`;
       b.classList.toggle('glow', todayOpen || done < open);
     } else {
       const J = jan(), claimedToday = !!J.claimed[today()];
@@ -2487,10 +2501,11 @@ const Events = (() => {
   function open() { which() === 'advent' ? renderAdvent() : which() === 'login' ? renderLogin() : renderWelcome(); }
 
   // ----- shared calendar grid: one row per week, the week's prize at the end of the row
-  function grid(weeks, tile, prize, month) {
+  function grid(weeks, tile, prize, lead = 0) {
     let html = `<div class="dayhead">${['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'].map(d => `<span>${d}</span>`).join('')}<span>PRIZE</span></div>`;
     weeks.forEach(([a, b], w) => {
-      const cells = []; for (let d = a; d <= b; d++) cells.push(tile(d));
+      const cells = []; if (w === 0) for (let k = 0; k < lead; k++) cells.push('<div class="dtile blank"></div>');
+      for (let d = a; d <= b; d++) cells.push(tile(d));
       while (cells.length < 7) cells.push('<div class="dtile blank"></div>');
       html += `<div class="week">${cells.join('')}${prize(w)}</div>`;
     });
@@ -2504,15 +2519,15 @@ const Events = (() => {
     const A = adv(), t = NOW().getMonth() === 11 ? today() : 0;
     $('evTitle').textContent = 'Winter Shred'; snow($('evSnow'), 30); $('evSnow').hidden = false;
     const done = Object.keys(A.done).length;
-    $('evList').innerHTML = `<div class="evhero"><b>${done} of 25 days</b><span>A new winter puzzle every day until Christmas. Finish all the days in a week to win its prize and a sticker.</span></div>` + bookButton()
-      + grid(WEEKS_ADV, d => {
+    $('evList').innerHTML = `<div class="evhero"><b>${done} of ${advLast()} days</b><span>A new winter puzzle every day through Sunday, Dec ${advLast()}. Finish all the days in a week to win its prize and a sticker.</span></div>` + bookButton('xmas')
+      + grid(advWeeks(), d => {
         const st = A.done[d], isOpen = d <= t;
         if (st) return `<button class="dtile done" data-d="${d}"><span>${d}</span><small>${'★'.repeat(st)}</small></button>`;
         if (!isOpen) return `<div class="dtile gift future"><span>${d}</span></div>`;
         return `<button class="dtile gift${d === t ? ' today' : ''}" data-d="${d}"><span>${d}</span></button>`;
-      }, w => { const [a, b] = WEEKS_ADV[w], n = b - a + 1, got = Object.keys(A.done).filter(d => d >= a && d <= b).length, won = !!A.prizes[w];
-        return `<div class="wprize${won ? ' won' : ''}" title="${ADV_PRIZES[w].text}">${won ? stickerSvg(stickerFor('xmas', w)) : GIFTI}${won ? 'Won!' : `${got}/${n}`}</div>`; })
-      + `<div class="prizelist">${WEEKS_ADV.map(([a, b], w) => `<div class="row${A.prizes[w] ? ' done' : ''}"><div class="ic">${A.prizes[w] ? CHECKI : GIFTI}</div><div class="mid"><b>${w === 3 ? 'Christmas week' : 'Week ' + (w + 1)} (Dec ${a}–${b})</b><span>${ADV_PRIZES[w].text}</span></div></div>`).join('')}</div>`;
+      }, w => { const [a, b] = advWeeks()[w], n = b - a + 1, got = Object.keys(A.done).filter(d => d >= a && d <= b).length, won = !!A.prizes[w];
+        return `<div class="wprize${won ? ' won' : ''}" title="${ADV_PRIZES[w].text}">${won ? stickerSvg(stickerFor('xmas', w)) : GIFTI}${won ? 'Won!' : `${got}/${n}`}</div>`; }, firstDow(11))
+      + `<div class="prizelist">${advWeeks().map(([a, b], w) => `<div class="row${A.prizes[w] ? ' done' : ''}"><div class="ic">${A.prizes[w] ? CHECKI : GIFTI}</div><div class="mid"><b>${w === 3 ? 'Christmas week' : 'Week ' + (w + 1)} (Dec ${a}–${b})</b><span>${ADV_PRIZES[w].text}</span></div></div>`).join('')}</div>`;
     $('evList').querySelectorAll('button.dtile').forEach(b => b.onclick = () => startAdvent(+b.dataset.d));
     $('evList').querySelector('[data-book]').onclick = () => renderBook(renderAdvent);
     document.querySelectorAll('#events .coinNum').forEach(e => { e.textContent = S.coins; });
@@ -2534,7 +2549,7 @@ const Events = (() => {
     const A = adv(), extra = moves - W.opt, s = starsFor('daily', extra), first = !A.done[day];
     A.done[day] = Math.max(A.done[day] || 0, s);
     let coins = first ? 60 + s * 10 : 0, prizeNote = '', prizeSt = null;
-    WEEKS_ADV.forEach(([a, b], w) => {
+    advWeeks().forEach(([a, b], w) => {
       if (A.prizes[w]) return; for (let d = a; d <= b; d++) if (!A.done[d]) return;
       A.prizes[w] = 1; coins += ADV_PRIZES[w].coins; ADV_PRIZES[w].give(); giveSticker(stickerFor('xmas', w).id); prizeSt = stickerFor('xmas', w); prizeNote = `${w === 3 ? 'Christmas week' : 'Week ' + (w + 1)} complete! New sticker: ${prizeSt.name}. ${ADV_PRIZES[w].note}`;
     });
@@ -2542,7 +2557,7 @@ const Events = (() => {
     const xpRes = Prog.onLevelWon({ tier: 'advent', stars: s, first, perfect: extra <= 0 && !Object.keys(used).length });
     const { starsHtml, perfect } = starBlock(s);
     // the next open day still to play: later days first, then any earlier one that was skipped
-    const open = NOW().getMonth() === 11 ? Math.min(25, today()) : 0, todo = [];
+    const open = NOW().getMonth() === 11 ? Math.min(advLast(), today()) : 0, todo = [];
     for (let d = day + 1; d <= open; d++) if (!A.done[d]) todo.push(d);
     for (let d = 1; d < day; d++) if (!A.done[d]) todo.push(d);
     const nextDay = todo[0] || 0;
@@ -2564,9 +2579,9 @@ const Events = (() => {
     const J = jan(), d = today(); if (J.claimed[d]) return;
     J.claimed[d] = 1; let coins = 25 + Math.min(25, 5 * streak()), note = '';
     Prog.addXp(25);
-    WEEKS_JAN.forEach(([a, b], w) => {
-      if (J.prizes[w]) return; const pz = JAN_PRIZES[w];
-      if (pz.all) { if (Object.keys(J.claimed).length < 31) return; } else { for (let k = a; k <= b; k++) if (!J.claimed[k]) return; }
+    [...janWeeks(), [1, 31]].forEach(([a, b], k) => {
+      const w = k < janWeeks().length ? k : JAN_ALL; if (J.prizes[w]) return; const pz = JAN_PRIZES[w];
+      for (let d = a; d <= b; d++) if (!J.claimed[d]) return;
       J.prizes[w] = 1; coins += pz.coins; if (pz.xp) Prog.addXp(pz.xp); const st = stickerFor('sanse', w); giveSticker(st.id); note = (pz.all ? 'Perfect January! ' : `Week ${w + 1} complete! `) + `New sticker: ${st.name} (in your Sticker book)`;
     });
     save(); setCoins(S.coins + coins, true); sfx('coin'); Prog.checkAch();
@@ -2579,20 +2594,21 @@ const Events = (() => {
     const J = jan(), t = today();
     $('evTitle').textContent = 'Daily Bonus'; $('evSnow').hidden = true;
     const claimed = Object.keys(J.claimed).length;
-    $('evList').innerHTML = `<div class="evhero jan"><b>${claimed} of 31 claimed</b><span>Open ColorShred every day in January and tap today's gift. Claim every day of a week to win its prize and a sticker.</span></div>` + bookButton()
-      + grid(WEEKS_JAN, d => {
+    $('evList').innerHTML = `<div class="evhero jan"><b>${claimed} of 31 claimed</b><span>Open ColorShred every day in January and tap today's gift. Claim every day of a week to win its prize and a sticker.</span></div>` + bookButton('sanse')
+      + grid(janWeeks(), d => {
         if (J.claimed[d]) return `<div class="dtile done"><span>${d}</span><small>✓</small></div>`;
         if (d === t) return `<button class="dtile gift today" data-claim="1"><span>${d}</span><small>CLAIM</small></button>`;
         return `<div class="dtile gift ${d < t ? 'missed' : 'future'}"><span>${d}</span></div>`;
-      }, w => { const [a, b] = WEEKS_JAN[w], won = !!J.prizes[w], got = Object.keys(J.claimed).filter(d => d >= a && d <= b).length;
-        return `<div class="wprize${won ? ' won' : ''}">${won ? stickerSvg(stickerFor('sanse', w)) : GIFTI}${won ? 'Won!' : `${got}/${b - a + 1}`}</div>`; })
-      + `<div class="prizelist">${WEEKS_JAN.map(([a, b], w) => `<div class="row${J.prizes[w] ? ' done' : ''}"><div class="ic">${J.prizes[w] ? CHECKI : GIFTI}</div><div class="mid"><b>${w === 4 ? 'The whole month' : `Week ${w + 1} (Jan ${a}–${b})`}</b><span>${JAN_PRIZES[w].text}</span></div></div>`).join('')}</div>`;
+      }, w => { const [a, b] = janWeeks()[w], won = !!J.prizes[w], got = Object.keys(J.claimed).filter(d => d >= a && d <= b).length;
+        return `<div class="wprize${won ? ' won' : ''}">${won ? stickerSvg(stickerFor('sanse', w)) : GIFTI}${won ? 'Won!' : `${got}/${b - a + 1}`}</div>`; }, firstDow(0))
+      + `<div class="prizelist">${[...janWeeks(), [1, 31]].map(([a, b], k) => { const w = k < janWeeks().length ? k : JAN_ALL;
+          return `<div class="row${J.prizes[w] ? ' done' : ''}"><div class="ic">${J.prizes[w] ? CHECKI : GIFTI}</div><div class="mid"><b>${w === JAN_ALL ? 'The whole month' : `Week ${w + 1} (Jan ${a}–${b})`}</b><span>${JAN_PRIZES[w].text}</span></div></div>`; }).join('')}</div>`;
     const c = $('evList').querySelector('[data-claim]'); if (c) c.onclick = claimToday;
     $('evList').querySelector('[data-book]').onclick = () => renderBook(renderLogin);
     document.querySelectorAll('#events .coinNum').forEach(e => { e.textContent = S.coins; });
     show('events');
   }
-  return { renderButton, open, renderAdvent, renderLogin, startAdvent, adventWin, claimToday, day: 0, which };
+  return { advLast, renderButton, open, renderAdvent, renderLogin, startAdvent, adventWin, claimToday, day: 0, which };
 })();
 
 // =====================================================================================================
@@ -2697,12 +2713,14 @@ function showHint(i, a, msg) {
     g.style.transform = `translate(${(a % W.w) * cs}px, ${Math.floor(a / W.w) * cs}px)`;
     ctx.field.appendChild(g); hintEls.push(g);
   }
-  toast(msg);
+  // no text box: the glow and the outlined spot show the move without covering the board
 }
 let toastT = null;
 function toast(msg) {
   let t = document.querySelector('.toast');
   if (!t) { t = document.createElement('div'); t.className = 'toast'; $('play').appendChild(t); }
+  const bar = document.querySelector('#play .stats'); // sit over the Moves/Blocks bar, never on the board
+  if (bar) t.style.top = bar.offsetTop + bar.offsetHeight / 2 + 'px';
   t.textContent = msg; t.style.opacity = 1;
   clearTimeout(toastT); toastT = setTimeout(() => { t.style.opacity = 0; }, 2600);
 }
