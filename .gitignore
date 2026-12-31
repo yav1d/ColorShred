@@ -3,3 +3,4 @@ node_modules/
 shred-sound-preview.wav
 sound-options/
 levels-wip/*.log
+levels-wip/s2/*.log
