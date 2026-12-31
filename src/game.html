@@ -705,13 +705,24 @@ const idx = {}; LEVELS.forEach((l, i) => { idx[l.id] = i; });
 const cleared = i => !!S.stars[LEVELS[i].id];
 // The play path: tiers in this order. Easy Extra and Medium Extra come right after Easy and Medium.
 // (Levels keep their place in LEVELS, so board colors and saved progress don't move.)
-const PATH_TIERS = ['easy', 'easy2', 'medium', 'medium2', 'hard', 'superhard', 'expert', 'maze', 'frozen', 'arrows', 'blitz', 'keys', 'gatelock', 'workshop', 'swivel', 'steel', 'easy3', 'medium3'];
+// Season 2 difficulties also get a second set with swivel blocks and the big pieces (2x3, 3x2, 6x2, 2x6, 3x3).
+// Each set starts easy and climbs; it sits inside its difficulty on the Levels screen and opens once that difficulty's
+// last level is beaten. In play order the sets come last, so nobody's next level or level numbers change.
+const S2X = ['expert', 'maze', 'frozen', 'arrows', 'blitz', 'keys', 'gatelock', 'workshop'];
+S2X.forEach(t => { TIER[t + '2'] = { ...TIER[t], extra: true, base: t }; });
+const PATH_TIERS = ['easy', 'easy2', 'medium', 'medium2', 'hard', 'superhard', 'expert', 'maze', 'frozen', 'arrows', 'blitz', 'keys', 'gatelock', 'workshop', 'swivel', 'steel', 'easy3', 'medium3', ...S2X.map(t => t + '2')];
 const PATH = PATH_TIERS.flatMap(t => LEVELS.map((l, i) => l.tier === t ? i : -1).filter(i => i >= 0));
 const pathPos = {}; PATH.forEach((i, k) => { pathPos[i] = k; });
 const isExtra = i => !!TIER[LEVELS[i].tier].extra;
 const tierIdx = t => { const r = []; LEVELS.forEach((l, i) => { if (l.tier === t) r.push(i); }); return r; };
 const nextInTrack = i => { const k = pathPos[i]; return k != null && k + 1 < PATH.length ? PATH[k + 1] : -1; };
-const unlocked = i => { const k = pathPos[i]; return !k || cleared(PATH[k - 1]) || cleared(i); };
+const unlocked = i => { const k = pathPos[i]; if (!k || cleared(PATH[k - 1]) || cleared(i)) return true;
+  const b = TIER[LEVELS[i].tier].base; // first level of a Season 2 swivel set: open once its difficulty is finished
+  if (b && LEVELS[PATH[k - 1]].tier !== LEVELS[i].tier) { const r = tierIdx(b); return r.length > 0 && cleared(r[r.length - 1]); }
+  return false; };
+// Levels screen sections: each difficulty with its extra sets (Easy 1-250, Medium 251-500, Expert + its swivel set, ...)
+const sections = () => { const g = []; for (const t of PATH_TIERS) { const b = TIER[t].base || { easy2: 'easy', medium2: 'medium' }[t] || t;
+  let sec = g.find(x => x[0] === b); if (!sec) g.push(sec = [b]); if (t !== b) sec.push(t); } return g; };
 const levelNo = i => pathPos[i] + 1;          // numbered in play order: Easy 1-250, Medium 251-500, ...
 const levelLabel = i => `Level ${levelNo(i)}`;
 const nextLevel = () => { for (const i of PATH) if (!cleared(i)) return i; return -1; };
@@ -1202,7 +1213,7 @@ function renderLevels() {
   const wrap = $('tiers'); wrap.innerHTML = '';
   if (allDone()) wrap.insertAdjacentHTML('beforeend', `<div class="banner"><b>Complete!</b><br><span class="note">You beat all ${LEVELS.length} levels. Unstoppable mode is waiting.</span></div>`);
   const next = nextLevel(); let seasonShown = false;
-  const SECTIONS = [['easy', 'easy2'], ['medium', 'medium2'], ...PATH_TIERS.filter(t => !['easy', 'easy2', 'medium', 'medium2'].includes(t)).map(t => [t])];
+  const SECTIONS = sections();
   for (const group of SECTIONS) {
     const t = group[0], r = PATH.filter(i => group.includes(LEVELS[i].tier));
     if (!r.length) continue;
@@ -1256,7 +1267,7 @@ function renderColors() {
   };
   if (colorTab === 'style') { Prog.renderStyleTab(w); $('surpriseBtn').hidden = true; show('colors'); return; }
   if (colorTab === 'all') {
-    const SECTIONS = [['easy', 'easy2'], ['medium', 'medium2'], ...PATH_TIERS.filter(t => !['easy', 'easy2', 'medium', 'medium2'].includes(t)).map(t => [t])];
+    const SECTIONS = sections();
     swatch(grid(), null);
     for (const group of SECTIONS) {
       const r = PATH.filter(i => group.includes(LEVELS[i].tier)); if (!r.length) continue;
@@ -2054,6 +2065,7 @@ const CHECKI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strok
 const UPI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>';
 const Prog = (() => {
   const XP_TIER = { easy: 20, easy2: 20, medium: 30, medium2: 30, hard: 45, superhard: 60, expert: 60, maze: 60, frozen: 60, arrows: 65, blitz: 70, keys: 70, gatelock: 70, workshop: 80, advent: 60, swivel: 30, steel: 45, easy3: 25, medium3: 35 };
+  S2X.forEach(t => { XP_TIER[t + '2'] = XP_TIER[t]; });
   const need = n => Math.round(100 * Math.pow(n, 1.35));            // XP to go from level n to n+1
   const levelOf = xp => { let n = 1, rest = xp; while (rest >= need(n)) { rest -= need(n); n++; } return { level: n, into: rest, need: need(n) }; };
   const P = () => S.prog;
